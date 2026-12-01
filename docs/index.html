@@ -1,125 +1,331 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DeltaFlow</title>
-<meta name="description" content="DeltaFlow: Noise-Adaptive Bidirectional Gated Delta Networks for Embedded Language Flows (AAAI 2027).">
+<title>DeltaFlow Project Page</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fbfaf8;--fg:#1d1d1f;--muted:#5f6368;--line:#e3e0da;--card:#fff;--accent:#2f5d8a;--accent-soft:#e8eef5;--ours:#f3f7ec}
-@media (prefers-color-scheme:dark){:root{--bg:#141517;--fg:#e9e9ea;--muted:#a2a6ab;--line:#2c2e32;--card:#1b1c1f;--accent:#8db4dd;--accent-soft:#1f2a36;--ours:#1e2619}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Inter,system-ui,sans-serif}
-main{max-width:920px;margin:0 auto;padding:48px 16px 80px}
-h1{font:600 clamp(28px,4.4vw,42px)/1.18 "Source Serif 4",Georgia,serif;margin:0 0 14px;text-align:center}
-h2{font:600 24px/1.3 "Source Serif 4",Georgia,serif;margin:56px 0 14px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.venue{text-align:center;color:var(--accent);font-weight:600;letter-spacing:.02em;margin-bottom:12px}
-.authors{text-align:center;font-size:17px;margin:0 0 22px}
-.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:8px}
-.links a{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;background:var(--fg);color:var(--bg);text-decoration:none;font-weight:500;font-size:15px}
-.links a.off{opacity:.45;pointer-events:none}
-p{margin:0 0 14px}
-figure{margin:22px 0;text-align:center}
-figure img{max-width:100%;height:auto;background:#fff;border-radius:8px;border:1px solid var(--line);padding:8px}
-figcaption{color:var(--muted);font-size:14px;margin-top:8px;text-align:left}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
-th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+/* VOICE work: an ML paper project page, same design family as the ET and ET5 pages
+   IDEA a friendly delta that reads a sentence from both ends without moving ELF's control tokens
+   PICTURE the prefix-preserving bidirectional scan, animated, as the teaser; then quality dots and a speed-up chart
+   COLOUR cream ground, delta blue for DeltaFlow and the forward scan, bubblegum pink for the reverse scan, pastel mint/peach/lavender panels
+   TYPE Fredoka (rounded display) + Nunito (rounded text)
+   LAYOUT laptop: sticky bar; centred hero with floating delta; scan teaser beside stat bubbles; abstract; method; results; speed; code; bib. phone: one column */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf8,#13121d);--ink:light-dark(#1d1b2e,#f1effa);--soft:light-dark(#5d5a73,#b9b6cf);--line:light-dark(#ece7f5,#2b2840);
+--lav:light-dark(#f3f0ff,#1c1a2e);--mint:light-dark(#e9faf3,#14231f);--peach:light-dark(#fff1e7,#2a1d17);--card:light-dark(#ffffff,#1b1a28);
+--blue:light-dark(#3f5cf0,#93a5ff);--blueFill:light-dark(#5b78ff,#6d86ff);--pink:light-dark(#d9407f,#ff8fbd);--pinkSoft:light-dark(#ffe3ef,#3a1b2a);
+--orange:light-dark(#d98a16,#f2a93b);--grey:light-dark(#9a97ad,#77748c);--shadow:light-dark(0 6px 22px rgba(80,60,160,.10),0 6px 22px rgba(0,0,0,.35))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.12;margin:0;font-weight:600}
+h1{font-size:clamp(30px,4.2vw,50px);font-weight:700}
+h2{font-size:clamp(26px,2.6vw,36px);margin-bottom:8px}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px}
+a{color:var(--blue)}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(36px,5vw,72px)}
+.wrap{max-width:1180px;margin:0 auto}
+.narrow{max-width:800px;margin:0 auto}
+.sub{color:var(--soft);font-size:17px;max-width:720px;margin-bottom:22px}
+.tint{background:var(--lav)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:11}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:18px;height:58px}
+.bar .name{display:flex;align-items:center;gap:8px;font:700 20px Fredoka,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto}
+.bar .name svg{width:30px;height:30px}
+.bar nav{display:flex;gap:4px;overflow-x:auto}
+.bar nav a{color:var(--soft);text-decoration:none;font:500 15px Fredoka,sans-serif;white-space:nowrap;padding:6px 12px;border-radius:999px}
+.bar nav a:hover{color:var(--ink);background:var(--lav)}
+.head{text-align:center;position:relative}
+.mascot{width:96px;height:96px;display:block;margin:0 auto 14px;animation:bob 3.2s ease-in-out infinite;filter:drop-shadow(0 10px 12px rgba(77,107,255,.25))}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+.head h1{max-width:960px;margin:0 auto}
+.head h1 .df{color:var(--blue)}
+.tag{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 4px}
+.tag span{font:500 14px Fredoka,sans-serif;padding:5px 14px;border-radius:999px}
+.tag span:nth-child(1){background:var(--lav);color:var(--blue)}
+.tag span:nth-child(2){background:var(--mint);color:light-dark(#11875d,#6fdcae)}
+.tag span:nth-child(3){background:var(--peach);color:light-dark(#b8571a,#ffb27a)}
+.authors{margin:18px auto 4px;font-size:17px;line-height:1.8;max-width:900px;font-weight:600}
+.authors span{white-space:nowrap;margin:0 9px}
+.authors sup,.aff sup{color:var(--soft);font-size:11px}
+.aff{color:var(--soft);font-size:14px;margin-bottom:22px}
+.aff span{white-space:nowrap;margin:0 6px}
+.links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font:600 15px Fredoka,sans-serif;min-height:44px;border:2px solid var(--ink);cursor:pointer}
+.btn.off{background:transparent;color:var(--soft);border-color:var(--line);cursor:default}
+.btn.blue{background:var(--blueFill);border-color:var(--blueFill);color:#fff}
+.btn small{font:500 12px Nunito,sans-serif;opacity:.85}
+.sparkle{position:absolute;color:var(--pink);font-size:22px;opacity:.7;pointer-events:none}
+.teaser{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,2.4vw,24px);align-items:stretch}
+.scanbox{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:clamp(14px,2vw,22px);display:flex;flex-direction:column}
+.scanbox h2{font-size:clamp(21px,2vw,27px)}
+.scan{position:relative;flex:1;min-height:300px}
+.scan>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Fredoka,Nunito,sans-serif}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.stats div{padding:22px 20px;border-radius:22px}
+.stats div:nth-child(1){background:var(--lav)}.stats div:nth-child(2){background:var(--mint)}.stats div:nth-child(3){background:var(--peach)}.stats div:nth-child(4){background:var(--pinkSoft)}
+.stats b{display:block;font:700 clamp(30px,3.2vw,42px)/1 Fredoka,sans-serif;color:var(--blue);white-space:nowrap;margin-bottom:8px}
+.stats span{font-size:14px;color:var(--soft);line-height:1.4;display:block}
+.cap{color:var(--soft);font-size:14px;margin-top:10px}
+.method img.fig{width:100%;border-radius:22px;background:#fff;display:block;box-shadow:var(--shadow);padding:12px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:24px 0}
+.steps>div{background:var(--card);border-radius:22px;padding:18px 20px;box-shadow:var(--shadow)}
+.steps .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--blueFill);color:#fff;font:700 17px Fredoka,sans-serif;margin-bottom:10px}
+.steps>div:nth-child(2) .n{background:var(--pink)}
+.steps p{color:var(--soft);font-size:15px;margin:0}
+.figs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:stretch}
+.panel{background:var(--card);border-radius:24px;padding:clamp(18px,2.4vw,26px);box-shadow:var(--shadow)}
+.panel h3{font-size:clamp(20px,1.9vw,24px)}
+.note{color:var(--soft);font-size:14px;margin-top:10px}
+.row{display:grid;grid-template-columns:8.6em minmax(0,1fr) 3.6em;gap:12px;align-items:center;height:54px}
+.row .lab{font-weight:700;font-size:15px;line-height:1.2}
+.row .lab small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.trk{position:relative;height:100%;background:linear-gradient(var(--line),var(--line)) center/100% 2px no-repeat}
+.ci{position:absolute;top:50%;height:10px;margin-top:-5px;border-radius:999px;opacity:.28}
+.pt{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:3px solid var(--card)}
+.pv{position:absolute;top:0;font:600 14px Fredoka,sans-serif;transform:translateX(-50%);white-space:nowrap}
+.ent{font:600 15px Fredoka,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.axis{display:grid;grid-template-columns:8.6em minmax(0,1fr) 3.6em;gap:12px;font-size:13px;color:var(--soft);margin-top:4px}
+.ticks{position:relative;height:20px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px;background:var(--lav);border-radius:28px;padding:5px;margin:4px 0 8px}
+.seg button{border:0;background:transparent;font:600 15px Fredoka,sans-serif;color:var(--soft);padding:8px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chart{position:relative;height:300px}
+.chart>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto;background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:6px 8px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
 th:first-child,td:first-child{text-align:left}
-thead th{font-weight:600;background:var(--accent-soft)}
-tr.ours td{background:var(--ours)}
-tr:last-child td{border-bottom:none}
-.note{color:var(--muted);font-size:14px;margin-top:8px}
-ul{padding-left:22px}
-pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 "JetBrains Mono",monospace}
-code{font-family:"JetBrains Mono",monospace;font-size:.92em}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.card b{display:block;margin-bottom:4px}
-footer{margin-top:64px;color:var(--muted);font-size:13px;text-align:center}
+thead th{font-weight:700;color:var(--soft);font-size:13px}
+td small{color:var(--blue);font-weight:700;margin-left:4px}
+.cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,28px)}
+.card{border-radius:24px;padding:clamp(18px,2.4vw,28px);background:var(--peach)}
+.card+.card{background:var(--mint)}
+.card p{color:var(--soft);font-size:15px}
+pre{background:var(--card);border-radius:20px;padding:18px;font:13px/1.6 "JetBrains Mono",monospace;overflow-x:auto;margin:0;box-shadow:var(--shadow)}
+pre .c{color:var(--soft)}
+.bib{position:relative}
+.bib pre{padding-right:96px}
+.bib .btn{position:absolute;top:10px;right:10px;min-height:36px;padding:6px 14px;font-size:13px}
+footer{color:var(--soft);font-size:14px;padding-block:30px;text-align:center}
+footer svg{width:34px;height:34px;display:block;margin:0 auto 8px}
+@media(prefers-reduced-motion:reduce){.mascot{animation:none}.anim{display:none}}
+@media(max-width:900px){.teaser,.res,.cards,.figs{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:7px 5px}.row,.axis{grid-template-columns:6.6em minmax(0,1fr) 3.2em;gap:8px}.row .lab{font-size:14px}.bar nav a:nth-child(n+3){display:none}.mascot{width:72px;height:72px}.authors{font-size:16px}.authors span{margin:0 6px}.stats div{padding:16px 14px}.sparkle{display:none}.scan{min-height:250px}}
 </style>
-</head>
-<body>
-<main>
-<div class="venue">AAAI 2027</div>
-<h1>DeltaFlow: Noise-Adaptive Bidirectional Gated Delta Networks for Embedded Language Flows</h1>
-<p class="authors">Guangfu Guo, Xiaoqian Lu, Linsey Pang, Weiran Yao, Haolin Chen, Kunpeng Liu, Long Cheng</p>
-<div class="links">
-  <a id="link-paper" class="off" href="#">Paper (PDF)</a>
-  <a id="link-arxiv" class="off" href="#">arXiv</a>
-  <a id="link-code" href="https://github.com/KwongFuk/DeltaFlow-Code">Code</a>
-  <a id="link-models" href="https://huggingface.co/KwongFuk">Models</a>
-</div>
 
-<h2>Abstract</h2>
-<p>Embedded Language Flows (ELF) rely primarily on full non-causal attention for iterative denoising, repeatedly incurring quadratic sequence-mixing cost at each sampling step. Gated Delta Networks (GDNs) provide an efficient recurrent alternative, but their standard causal formulation cannot directly capture the bidirectional context required by ELF. We introduce DeltaFlow, a noise-adaptive bidirectional GDN backbone for continuous language denoising. We study two variants: DeltaFlow-A, which alternates scan directions across layers, and DeltaFlow-P, which performs parallel forward and backward scans within each layer. We further introduce noise-adaptive memory control and scheduled Temporal State Consistency (TSC) to stabilize hidden representations across nearby noise levels. On OpenWebText, using a 32-step stochastic differential equation sampler, DeltaFlow-P reduces generated perplexity from 24.218 for the full-attention ELF baseline to 21.228 while maintaining comparable unigram entropy, with 36B training-token exposure compared with 45B for the baseline. In a denoiser-only benchmark, DeltaFlow-P achieves a 2.72&times; throughput speedup over the full-attention baseline at a sequence length of 16k. These results show that DeltaFlow is a promising alternative to dense attention for efficient continuous language denoising.</p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="delta" viewBox="0 0 100 100">
+      <path d="M50 8 Q55 8 58 13 L94 80 Q97 88 88 90 L12 90 Q3 88 6 80 L42 13 Q45 8 50 8Z" fill="#5b78ff"/>
+      <path d="M50 8 Q55 8 58 13 L94 80 Q97 88 88 90 L60 90 Z" fill="#3f5cf0" opacity=".55"/>
+      <circle cx="40" cy="58" r="8" fill="#fff"/><circle cx="62" cy="58" r="8" fill="#fff"/>
+      <circle cx="42" cy="59" r="4" fill="#1d1b2e"/><circle cx="60" cy="59" r="4" fill="#1d1b2e"/>
+      <path d="M44 72 Q51 78 58 72" stroke="#1d1b2e" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M8 40 L22 40" stroke="#5b78ff" stroke-width="5" stroke-linecap="round"/><path d="M14 34 L22 40 L14 46" stroke="#5b78ff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M92 40 L78 40" stroke="#d9407f" stroke-width="5" stroke-linecap="round"/><path d="M86 34 L78 40 L86 46" stroke="#d9407f" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
 
-<h2>Method</h2>
-<figure>
-  <img src="static/fig1_framework.png" alt="DeltaFlow training framework" loading="lazy">
-  <figcaption>DeltaFlow keeps the ELF training pipeline (frozen T5 encoder latents, denoising MSE and decoder CE branches) and changes the denoising network: prefix-preserving bidirectional GDN layers, noise-adaptive decay/write control, and scheduled Temporal State Consistency between neighbouring noise levels.</figcaption>
-</figure>
-<div class="grid">
-  <div class="card"><b>Prefix-preserving bidirectionality</b>Only the target-token body is reversed; time, mode and self-conditioning tokens keep their positions, so the reverse scan respects the ELF interface.</div>
-  <div class="card"><b>Two scan realizations</b>DeltaFlow-A alternates forward and reverse-body scans across layers. DeltaFlow-P runs both scans in each layer with shared parameters and merges them by a mean.</div>
-  <div class="card"><b>Noise-adaptive memory</b>The GDN decay and write rates receive learned shifts from the diffusion-time embedding.</div>
-  <div class="card"><b>Hybrid 3D1A stack</b>Every fourth layer keeps full non-causal attention; the other nine of twelve mixers are bidirectional GDN layers.</div>
-</div>
-<figure>
-  <img src="static/fig2_architecture.png" alt="DeltaFlow architecture" loading="lazy">
-  <figcaption>Left: the hybrid denoiser. Middle: the bidirectional GDN block with noise-adaptive control of the decay &alpha;<sub>t</sub> and write strength &beta;<sub>t</sub>. Right: the Alternating-Scan (A) and Parallel-Scan (P) variants.</figcaption>
-</figure>
+<header class="bar pad"><div class="wrap">
+  <a class="name" href="#top"><svg><use href="#delta"/></svg>DeltaFlow</a>
+  <nav><a href="#abstract">About</a><a href="#method">Method</a><a href="#results">Results</a><a href="#speed">Speed</a><a href="#code">Code</a><a href="#bibtex">BibTeX</a></nav>
+</div></header>
 
-<h2>Results</h2>
-<p><b>OpenWebText, SDE32 / CFG 3</b> (generated PPL under GPT-2 Large, unigram entropy; 95% bootstrap intervals over samples of one trained checkpoint).</p>
-<div class="tablewrap"><table>
-<thead><tr><th>Method</th><th>Train tokens</th><th>PPL &darr;</th><th>Entropy &uarr;</th></tr></thead>
-<tbody>
-<tr><td>ELF-full</td><td>45B</td><td>24.218 <small>[23.676, 24.647]</small></td><td>5.069</td></tr>
-<tr><td>LION-S</td><td>45B</td><td>24.715 <small>[24.136, 25.306]</small></td><td>4.967</td></tr>
-<tr class="ours"><td>DeltaFlow-A</td><td>36B</td><td>24.724 <small>[24.205, 25.275]</small></td><td>5.149</td></tr>
-<tr class="ours"><td>DeltaFlow-P</td><td>36B</td><td><b>21.228</b> <small>[20.737, 21.721]</small></td><td>5.084</td></tr>
-</tbody></table></div>
+<section class="band pad" id="top"><div class="wrap head">
+  <span class="sparkle" style="left:12%;top:16%">✦</span><span class="sparkle" style="right:14%;top:28%;color:var(--blue)">✦</span><span class="sparkle" style="left:20%;top:58%;font-size:14px;color:var(--orange)">✦</span><span class="sparkle" style="right:22%;top:66%;font-size:16px">✦</span>
+  <svg class="mascot" role="img" aria-label="DeltaFlow mascot"><use href="#delta"/></svg>
+  <h1><span class="df">DeltaFlow</span>: Noise-Adaptive Bidirectional Gated Delta Networks for Embedded Language Flows</h1>
+  <div class="tag"><span>AAAI 2027</span><span>9 of 12 attention layers become linear-time GDN</span><span>continuous diffusion language models</span></div>
+  <div class="authors">
+    <span>Guangfu Guo<sup>1,2</sup></span><span>Xiaoqian Lu<sup>3</sup></span><span>Linsey Pang<sup>4</sup></span><span>Weiran Yao<sup>5</sup></span><span>Haolin Chen<sup>5</sup></span><span>Kunpeng Liu<sup>1,2</sup></span><span>Long Cheng<sup>1</sup></span>
+  </div>
+  <div class="aff"><span><sup>1</sup>Clemson University</span><span><sup>2</sup>CLAIM Lab</span><span><sup>3</sup>University of Ottawa</span><span><sup>4</sup>PayPal</span><span><sup>5</sup>actAVA AI</span></div>
+  <div class="links">
+    <span class="btn off">Paper <small>coming soon</small></span>
+    <a class="btn" href="https://github.com/KwongFuk/DeltaFlow-Code">Code</a>
+    <a class="btn" href="https://huggingface.co/KwongFuk">Models</a>
+    <a class="btn blue" href="#results">Results ↓</a>
+  </div>
+</div></section>
 
-<p style="margin-top:22px"><b>Denoiser-only throughput</b> on one H100 (16,384 tokens per step, FP32), speed-up over ELF-full.</p>
-<div class="tablewrap"><table>
-<thead><tr><th>Length &times; batch</th><th>ELF-full tok/s</th><th>LION-S</th><th>DeltaFlow-A</th><th>DeltaFlow-P</th></tr></thead>
-<tbody>
-<tr><td>1k &times; 16</td><td>86,571</td><td>1.35&times;</td><td>1.56&times;</td><td>1.16&times;</td></tr>
-<tr><td>2k &times; 8</td><td>65,477</td><td>1.59&times;</td><td>1.83&times;</td><td>1.41&times;</td></tr>
-<tr><td>4k &times; 4</td><td>43,715</td><td>1.96&times;</td><td>2.21&times;</td><td>1.78&times;</td></tr>
-<tr><td>8k &times; 2</td><td>26,171</td><td>2.39&times;</td><td>2.64&times;</td><td>2.25&times;</td></tr>
-<tr><td>16k &times; 1</td><td>14,473</td><td>2.78&times;</td><td>3.04&times;</td><td>2.72&times;</td></tr>
-</tbody></table></div>
+<section class="pad" style="padding-bottom:clamp(20px,3vw,40px)"><div class="wrap">
+  <div class="teaser">
+    <div class="scanbox">
+      <h2>Read the body both ways, keep the prefix still</h2>
+      <p class="cap" style="margin:0 0 6px">ELF puts mode, time and guidance tokens in front of the text. DeltaFlow reverses only the text, so both scans see the control tokens first.</p>
+      <div class="scan" id="scan" role="img" aria-label="Forward scan and reverse scan over the text body, prefix tokens unmoved, outputs merged."></div>
+    </div>
+    <div class="stats">
+      <div><b>21.23</b><span>generated PPL of DeltaFlow-P on OpenWebText, vs 24.22 for full-attention ELF</span></div>
+      <div><b>36B</b><span>training tokens, vs 45B for the ELF baseline it beats</span></div>
+      <div><b>2.72×</b><span>denoiser throughput over ELF at 16k tokens (DeltaFlow-P)</span></div>
+      <div><b>1.52×</b><span>faster complete 32-step generation at 4k (DeltaFlow-A)</span></div>
+    </div>
+  </div>
+</div></section>
 
-<p style="margin-top:22px"><b>Complete SDE32 generation</b> (32 denoiser calls plus decoding, BF16, one H100, 16,384 tokens per batch; ELF uses FlashAttention, DeltaFlow uses the fused inference kernels in this repository).</p>
-<div class="tablewrap"><table>
-<thead><tr><th>Length &times; batch</th><th>ELF-B (s)</th><th>DeltaFlow-A (s)</th><th>DeltaFlow-P (s)</th></tr></thead>
-<tbody>
-<tr><td>1k &times; 16</td><td>1.041</td><td>0.818 <small>(1.27&times;)</small></td><td>0.850 <small>(1.22&times;)</small></td></tr>
-<tr><td>2k &times; 8</td><td>1.106</td><td>0.759 <small>(1.46&times;)</small></td><td>0.855 <small>(1.29&times;)</small></td></tr>
-<tr><td>4k &times; 4</td><td>1.222</td><td>0.801 <small>(1.52&times;)</small></td><td>0.898 <small>(1.36&times;)</small></td></tr>
-</tbody></table></div>
-<p class="note">Median wall-clock per batch. With small batches (e.g. 1k &times; 4) the GPU is not saturated and DeltaFlow is slower than ELF. The full-attention layers keep the complete model quadratic in length. Conditional results (WMT14 De&ndash;En, XSum) are in the paper.</p>
+<section class="band pad" id="abstract"><div class="narrow">
+  <h2>Abstract</h2>
+  <p>Embedded Language Flows (ELF) rely primarily on full non-causal attention for iterative denoising, repeatedly incurring quadratic sequence-mixing cost at each sampling step. Gated Delta Networks (GDNs) provide an efficient recurrent alternative, but their standard causal formulation cannot directly capture the bidirectional context required by ELF. We introduce DeltaFlow, a noise-adaptive bidirectional GDN backbone for continuous language denoising. We study two variants: DeltaFlow-A, which alternates scan directions across layers, and DeltaFlow-P, which performs parallel forward and backward scans within each layer. We further introduce noise-adaptive memory control and scheduled Temporal State Consistency (TSC) to stabilize hidden representations across nearby noise levels. On OpenWebText, using a 32-step stochastic differential equation sampler, DeltaFlow-P reduces generated perplexity from 24.218 for the full-attention ELF baseline to 21.228 while maintaining comparable unigram entropy, with 36B training-token exposure compared with 45B for the baseline. In a denoiser-only benchmark, DeltaFlow-P achieves a 2.72× throughput speedup over the full-attention baseline at a sequence length of 16k. These results show that DeltaFlow is a promising alternative to dense attention for efficient continuous language denoising.</p>
+</div></section>
 
-<h2>Code and models</h2>
-<pre><code>git clone https://github.com/KwongFuk/DeltaFlow-Code && cd DeltaFlow-Code
-pip install -r requirements.txt
-python scripts/sample.py --model deltaflow-p --num-samples 4          # generate text
-python scripts/eval_genppl.py --model deltaflow-p --num-samples 1000  # Gen.PPL + entropy
-torchrun --nproc_per_node 4 scripts/train.py --variant deltaflow-p --output-dir runs/p</code></pre>
-<p>Released checkpoints: the EMA weights of DeltaFlow-A and DeltaFlow-P at the end of epoch 4 (update 76,068, 36B tokens) on OpenWebText, 110.3M parameters each.</p>
+<section class="band pad tint method" id="method"><div class="wrap">
+  <h2>Swap the mixer, keep everything else from ELF</h2>
+  <p class="sub">Same frozen T5 latents, same denoising and decoder losses, same sampler. Only the denoising network changes.</p>
+  <div class="steps">
+    <div><span class="n">1</span><h3>Prefix-preserving scans</h3><p>Only the text body is reversed; control tokens keep their positions.</p></div>
+    <div><span class="n">2</span><h3>Two realizations</h3><p>DeltaFlow-A alternates direction across layers; DeltaFlow-P runs both scans per layer and averages them.</p></div>
+    <div><span class="n">3</span><h3>Noise-adaptive memory</h3><p>Decay and write rates get learned shifts from the diffusion time.</p></div>
+    <div><span class="n">4</span><h3>Temporal State Consistency</h3><p>A training-only loss aligns layer-6 states at two nearby noise levels.</p></div>
+  </div>
+  <div class="figs">
+    <img class="fig" src="static/fig1_framework.png" alt="DeltaFlow training framework" loading="lazy">
+    <img class="fig" src="static/fig2_architecture.png" alt="DeltaFlow architecture and the two scan variants" loading="lazy">
+  </div>
+  <p class="cap">Left: training framework. Right: the hybrid 3D1A denoiser (every fourth layer keeps full attention), the bidirectional GDN block, and the A / P scan variants.</p>
+</div></section>
 
-<h2>Citation</h2>
-<pre><code>@inproceedings{guo2027deltaflow,
+<section class="band pad" id="results"><div class="wrap">
+  <h2>Lower perplexity than ELF, from fewer tokens</h2>
+  <p class="sub">OpenWebText, SDE sampler with 32 steps and guidance 3. One trained checkpoint per method; intervals are 95% bootstrap over generated samples.</p>
+  <div class="res">
+    <div class="panel">
+      <h3>Generated perplexity <span style="color:var(--soft);font-weight:500">(GPT-2 Large, lower is better)</span></h3>
+      <div id="ppl"></div>
+      <div class="axis"><span></span><div class="ticks" id="pplticks"></div><span style="text-align:right">Entropy</span></div>
+      <p class="note">Entropy is unigram entropy; ELF treats values below 5.0 as degenerate text (LION-S, in pink).</p>
+    </div>
+    <div class="panel" id="speed">
+      <h3>Speed-up over ELF grows with length</h3>
+      <div class="seg" role="group" aria-label="Benchmark"><button id="b-den" aria-pressed="true">Denoiser only</button><button id="b-e2e" aria-pressed="false">Full generation</button></div>
+      <div class="chart" id="speedchart"></div>
+      <p class="note" id="speednote"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band pad tint"><div class="wrap">
+  <h2>Complete generation, wall-clock</h2>
+  <p class="sub">32 denoiser calls plus decoding, BF16, one H100, 16,384 tokens per batch. ELF runs FlashAttention; DeltaFlow runs the fused Triton kernels in the code release.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Length × batch</th><th>ELF-B</th><th>DeltaFlow-A</th><th>DeltaFlow-P</th></tr></thead>
+    <tbody>
+      <tr><td>1k × 16</td><td>1.041 s</td><td>0.818 s<small>1.27×</small></td><td>0.850 s<small>1.22×</small></td></tr>
+      <tr><td>2k × 8</td><td>1.106 s</td><td>0.759 s<small>1.46×</small></td><td>0.855 s<small>1.29×</small></td></tr>
+      <tr><td>4k × 4</td><td>1.222 s</td><td>0.801 s<small>1.52×</small></td><td>0.898 s<small>1.36×</small></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Median per batch. With small batches the GPU is not saturated and DeltaFlow is slower than ELF (1k × 4: 0.56 s vs 0.31 s). Every fourth layer keeps full attention, so the whole model stays quadratic in length. Conditional results on WMT14 De–En and XSum are in the paper.</p>
+</div></section>
+
+<section class="band pad" id="code"><div class="wrap">
+  <h2>Code and models</h2>
+  <p class="sub">The core model, the Triton inference kernels, training with the paper recipe, the SDE sampler and the Gen.PPL evaluation.</p>
+  <div class="cards">
+    <div class="card">
+      <h3>Released checkpoints</h3>
+      <p>DeltaFlow-A and DeltaFlow-P trained on OpenWebText for 4 epochs (36B tokens), EMA weights at update 76,068, 110.3M parameters each. DeltaFlow-A was trained without TSC.</p>
+      <p style="margin:0">Paper scores: A 24.72 PPL / 5.149 entropy; P 21.23 / 5.084.</p>
+    </div>
+    <div class="card">
+<pre style="box-shadow:none;background:transparent;padding:0"><span class="c"># generate (SDE32, guidance 3)</span>
+python scripts/sample.py --model deltaflow-p
+<span class="c"># Gen.PPL + entropy on 1,000 samples</span>
+python scripts/eval_genppl.py --model deltaflow-p
+<span class="c"># train on 4 GPUs, paper recipe</span>
+torchrun --nproc_per_node 4 scripts/train.py \
+  --variant deltaflow-p --output-dir runs/p</pre>
+    </div>
+  </div>
+</div></section>
+
+<section class="band pad tint" id="bibtex"><div class="wrap">
+  <h2>BibTeX</h2>
+  <div class="bib">
+<pre id="bibtext">@inproceedings{guo2027deltaflow,
   title     = {DeltaFlow: Noise-Adaptive Bidirectional Gated Delta Networks for Embedded Language Flows},
   author    = {Guo, Guangfu and Lu, Xiaoqian and Pang, Linsey and Yao, Weiran and Chen, Haolin and Liu, Kunpeng and Cheng, Long},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
   year      = {2027}
-}</code></pre>
-<footer>DeltaFlow builds on <a href="https://github.com/lillian039/ELF">Embedded Language Flows</a> and <a href="https://github.com/fla-org/flash-linear-attention">flash-linear-attention</a>.</footer>
-</main>
-</body>
-</html>
+}</pre>
+    <button class="btn" id="copy" type="button">Copy</button>
+  </div>
+</div></section>
+
+<footer class="pad"><div class="wrap"><svg><use href="#delta"/></svg>DeltaFlow builds on <a href="https://github.com/lillian039/ELF">Embedded Language Flows</a>, <a href="https://github.com/fla-org/flash-linear-attention">flash-linear-attention</a> and <a href="https://github.com/KellerJordan/Muon">Muon</a>.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const scan=$('scan');
+const words=['The','river','rose','after','days','of','rain','so','the','bridge','closed'];
+const drawScan=()=>{
+  const W=scan.clientWidth,H=scan.clientHeight,narrow=W<520;
+  const nP=3,nB=narrow?6:Math.min(words.length,Math.max(6,Math.floor((W-60)/64)-nP)),n=nP+nB;
+  const lm=narrow?2:68,gap=narrow?4:6,cw=(W-lm-4-gap*(n-1))/n,ch=Math.min(46,H*.15),fs=Math.max(11,Math.min(14,cw/4.4));
+  const rows=[H*.2,H*.5,H*.82],x=i=>lm+i*(cw+gap),pre=['m','t','w'];
+  const C=['var(--blueFill)','var(--pink)','var(--ink)'],T=['var(--lav)','var(--pinkSoft)','var(--mint)'];
+  let s='';
+  if(!narrow)['forward','reverse','merged'].forEach((l,r)=>{s+=`<text x="0" y="${rows[r]+5}" font-size="14" font-weight="600" fill="${C[r]}">${l}</text>`;});
+  rows.forEach((y,r)=>{for(let i=0;i<n;i++){
+    const isP=i<nP,bi=r==1&&!isP?nP+(nB-1-(i-nP)):i,lab=isP?pre[i]:words[bi-nP];
+    s+=`<rect x="${x(i)}" y="${y-ch/2}" width="${cw}" height="${ch}" rx="${ch/3}" fill="${isP?'var(--card)':T[r]}" stroke="${isP?'var(--grey)':C[r]}" stroke-width="${isP?1.5:2}" ${isP?'stroke-dasharray="3 3"':''}/>`;
+    s+=`<text x="${x(i)+cw/2}" y="${y+fs*.36}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="${isP?'var(--soft)':'var(--ink)'}">${narrow&&!isP?lab.slice(0,4):lab}</text>`;}});
+  const a0=x(nP)+4,a1=x(n-1)+cw-4,ya=rows[0]-ch/2-10,yb=rows[1]+ch/2+12;
+  s+=`<path d="M${a0} ${ya}H${a1}m-8 -6l8 6l-8 6" fill="none" stroke="var(--blueFill)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s+=`<path d="M${a1} ${yb}H${a0}m8 -6l-8 6l8 6" fill="none" stroke="var(--pink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s+=`<text x="${x(0)}" y="${ya+4}" font-size="13" fill="var(--soft)">prefix stays</text>`;
+  s+=`<text x="${(x(nP)+x(n-1)+cw)/2}" y="${(rows[1]+rows[2])/2+8}" text-anchor="middle" font-size="13" fill="var(--soft)">average the two, then gate</text>`;
+  if(!reduce){
+    s+=`<rect class="anim" y="${rows[0]-ch/2-4}" width="${cw+8}" height="${ch+8}" rx="${ch/3+3}" fill="none" stroke="var(--blueFill)" stroke-width="3"><animate attributeName="x" values="${x(nP)-4};${x(n-1)-4}" dur="3.4s" repeatCount="indefinite"/></rect>`;
+    s+=`<rect class="anim" y="${rows[1]-ch/2-4}" width="${cw+8}" height="${ch+8}" rx="${ch/3+3}" fill="none" stroke="var(--pink)" stroke-width="3"><animate attributeName="x" values="${x(nP)-4};${x(n-1)-4}" dur="3.4s" repeatCount="indefinite"/></rect>`;
+  }
+  scan.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
+};
+const roScan=new ResizeObserver(drawScan);roScan.observe(scan);
+
+const Q=[['ELF-full','45B tokens',24.218,23.676,24.647,5.069,'var(--orange)'],['LION-S','45B tokens',24.715,24.136,25.306,4.967,'var(--pink)'],['DeltaFlow-A','36B tokens',24.724,24.205,25.275,5.149,'var(--blueFill)'],['DeltaFlow-P','36B tokens',21.228,20.737,21.721,5.084,'var(--blue)']];
+const lo=20,hi=26,pos=v=>((v-lo)/(hi-lo)*100).toFixed(2)+'%';
+$('ppl').innerHTML=Q.map(([n,sub,v,a,b,e,c])=>`<div class="row"><div class="lab">${n}<small>${sub}</small></div><div class="trk"><i class="ci" style="left:${pos(a)};width:calc(${pos(b)} - ${pos(a)});background:${c}"></i><i class="pt" style="left:${pos(v)};background:${c}"></i><span class="pv" style="left:${pos(v)}">${v.toFixed(2)}</span></div><span class="ent" style="color:${e<5?'var(--pink)':'var(--ink)'}">${e.toFixed(3)}</span></div>`).join('');
+$('pplticks').innerHTML=[20,21,22,23,24,25,26].map(t=>`<span style="left:${pos(t)}">${t}</span>`).join('');
+
+const L=['1k','2k','4k','8k','16k'];
+const SETS={
+  den:{L,ymax:3.2,step:.5,series:[['DeltaFlow-A',[1.56,1.83,2.21,2.64,3.04],'var(--blueFill)'],['LION-S',[1.35,1.59,1.96,2.39,2.78],'var(--grey)'],['DeltaFlow-P',[1.16,1.41,1.78,2.25,2.72],'var(--pink)']],
+       note:'Denoiser training step (forward + backward), FP32, 16,384 tokens per step, one H100 (paper Table 4).'},
+  e2e:{L:L.slice(0,3),ymax:1.6,step:.1,series:[['DeltaFlow-A',[1.27,1.46,1.52],'var(--blueFill)'],['DeltaFlow-P',[1.22,1.29,1.36],'var(--pink)']],
+       note:'Complete SDE32 generation, BF16: DeltaFlow with fused kernels vs ELF-B with FlashAttention.'}};
+let cur='den';const sp=$('speedchart');
+const drawSpeed=()=>{
+  const d=SETS[cur],W=sp.clientWidth,H=sp.clientHeight,m={l:44,r:W<420?70:96,t:12,b:28};
+  const X=i=>m.l+i*(W-m.l-m.r)/(d.L.length-1),Y=v=>m.t+(d.ymax-v)/(d.ymax-1)*(H-m.t-m.b);
+  let s='';
+  for(let v=1;v<=d.ymax+1e-9;v+=d.step){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="${Math.abs(v-1)<1e-9?2:1}"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--soft)">${v.toFixed(1)}×</text>`;}
+  s+=`<text x="${m.l+6}" y="${Y(1)-7}" font-size="13" fill="var(--soft)">ELF</text>`;
+  d.L.forEach((l,i)=>{s+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-size="13" fill="var(--soft)">${l}</text>`;});
+  const ends=d.series.map(([,v])=>Y(v[v.length-1]));
+  for(let k=1;k<ends.length;k++)if(ends[k]-ends[k-1]<18)ends[k]=ends[k-1]+18;
+  d.series.forEach(([n,v,c],k)=>{
+    s+=`<polyline fill="none" stroke="${c}" stroke-width="${n=='LION-S'?2.5:4}" stroke-linecap="round" stroke-linejoin="round" points="${v.map((y,i)=>X(i)+','+Y(y)).join(' ')}"/>`;
+    v.forEach((y,i)=>{s+=`<circle cx="${X(i)}" cy="${Y(y)}" r="5" fill="${c}" stroke="var(--card)" stroke-width="2"/>`;});
+    s+=`<text x="${X(v.length-1)+10}" y="${ends[k]+5}" font-size="14" font-weight="600" fill="${c}">${W<420?n.replace('DeltaFlow-',''):n.replace('DeltaFlow','DF')} ${v[v.length-1].toFixed(2)}×</text>`;});
+  sp.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;$('speednote').textContent=d.note;};
+const roSpeed=new ResizeObserver(drawSpeed);roSpeed.observe(sp);
+const setB=k=>{cur=k;$('b-den').setAttribute('aria-pressed',k=='den');$('b-e2e').setAttribute('aria-pressed',k=='e2e');drawSpeed();};
+$('b-den').onclick=()=>setB('den');$('b-e2e').onclick=()=>setB('e2e');
+
+const btn=$('copy');
+btn.onclick=async()=>{try{await navigator.clipboard.writeText($('bibtext').textContent);btn.textContent='Copied';}catch(e){btn.textContent='Select and copy';}};
+}
+</script>
