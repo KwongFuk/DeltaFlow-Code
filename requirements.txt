@@ -1,0 +1,8 @@
+torch==2.6.0
+triton==3.2.0
+flash-linear-attention==0.4.1
+transformers>=4.46
+datasets>=2.20
+huggingface_hub>=0.24
+safetensors>=0.4
+numpy>=1.26,<3

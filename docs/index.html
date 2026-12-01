@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeltaFlow</title>
+<meta name="description" content="DeltaFlow: Noise-Adaptive Bidirectional Gated Delta Networks for Embedded Language Flows (AAAI 2027).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfaf8;--fg:#1d1d1f;--muted:#5f6368;--line:#e3e0da;--card:#fff;--accent:#2f5d8a;--accent-soft:#e8eef5;--ours:#f3f7ec}
+@media (prefers-color-scheme:dark){:root{--bg:#141517;--fg:#e9e9ea;--muted:#a2a6ab;--line:#2c2e32;--card:#1b1c1f;--accent:#8db4dd;--accent-soft:#1f2a36;--ours:#1e2619}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Inter,system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:48px 16px 80px}
+h1{font:600 clamp(28px,4.4vw,42px)/1.18 "Source Serif 4",Georgia,serif;margin:0 0 14px;text-align:center}
+h2{font:600 24px/1.3 "Source Serif 4",Georgia,serif;margin:56px 0 14px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.venue{text-align:center;color:var(--accent);font-weight:600;letter-spacing:.02em;margin-bottom:12px}
+.authors{text-align:center;font-size:17px;margin:0 0 22px}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:8px}
+.links a{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;background:var(--fg);color:var(--bg);text-decoration:none;font-weight:500;font-size:15px}
+.links a.off{opacity:.45;pointer-events:none}
+p{margin:0 0 14px}
+figure{margin:22px 0;text-align:center}
+figure img{max-width:100%;height:auto;background:#fff;border-radius:8px;border:1px solid var(--line);padding:8px}
+figcaption{color:var(--muted);font-size:14px;margin-top:8px;text-align:left}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:600;background:var(--accent-soft)}
+tr.ours td{background:var(--ours)}
+tr:last-child td{border-bottom:none}
+.note{color:var(--muted);font-size:14px;margin-top:8px}
+ul{padding-left:22px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 "JetBrains Mono",monospace}
+code{font-family:"JetBrains Mono",monospace;font-size:.92em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card b{display:block;margin-bottom:4px}
+footer{margin-top:64px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<div class="venue">AAAI 2027</div>
+<h1>DeltaFlow: Noise-Adaptive Bidirectional Gated Delta Networks for Embedded Language Flows</h1>
+<p class="authors">Guangfu Guo, Xiaoqian Lu, Linsey Pang, Weiran Yao, Haolin Chen, Kunpeng Liu, Long Cheng</p>
+<div class="links">
+  <a id="link-paper" class="off" href="#">Paper (PDF)</a>
+  <a id="link-arxiv" class="off" href="#">arXiv</a>
+  <a id="link-code" href="https://github.com/KwongFuk/DeltaFlow-Code">Code</a>
+  <a id="link-models" href="https://huggingface.co/KwongFuk">Models</a>
+</div>
+
+<h2>Abstract</h2>
+<p>Embedded Language Flows (ELF) rely primarily on full non-causal attention for iterative denoising, repeatedly incurring quadratic sequence-mixing cost at each sampling step. Gated Delta Networks (GDNs) provide an efficient recurrent alternative, but their standard causal formulation cannot directly capture the bidirectional context required by ELF. We introduce DeltaFlow, a noise-adaptive bidirectional GDN backbone for continuous language denoising. We study two variants: DeltaFlow-A, which alternates scan directions across layers, and DeltaFlow-P, which performs parallel forward and backward scans within each layer. We further introduce noise-adaptive memory control and scheduled Temporal State Consistency (TSC) to stabilize hidden representations across nearby noise levels. On OpenWebText, using a 32-step stochastic differential equation sampler, DeltaFlow-P reduces generated perplexity from 24.218 for the full-attention ELF baseline to 21.228 while maintaining comparable unigram entropy, with 36B training-token exposure compared with 45B for the baseline. In a denoiser-only benchmark, DeltaFlow-P achieves a 2.72&times; throughput speedup over the full-attention baseline at a sequence length of 16k. These results show that DeltaFlow is a promising alternative to dense attention for efficient continuous language denoising.</p>
+
+<h2>Method</h2>
+<figure>
+  <img src="static/fig1_framework.png" alt="DeltaFlow training framework" loading="lazy">
+  <figcaption>DeltaFlow keeps the ELF training pipeline (frozen T5 encoder latents, denoising MSE and decoder CE branches) and changes the denoising network: prefix-preserving bidirectional GDN layers, noise-adaptive decay/write control, and scheduled Temporal State Consistency between neighbouring noise levels.</figcaption>
+</figure>
+<div class="grid">
+  <div class="card"><b>Prefix-preserving bidirectionality</b>Only the target-token body is reversed; time, mode and self-conditioning tokens keep their positions, so the reverse scan respects the ELF interface.</div>
+  <div class="card"><b>Two scan realizations</b>DeltaFlow-A alternates forward and reverse-body scans across layers. DeltaFlow-P runs both scans in each layer with shared parameters and merges them by a mean.</div>
+  <div class="card"><b>Noise-adaptive memory</b>The GDN decay and write rates receive learned shifts from the diffusion-time embedding.</div>
+  <div class="card"><b>Hybrid 3D1A stack</b>Every fourth layer keeps full non-causal attention; the other nine of twelve mixers are bidirectional GDN layers.</div>
+</div>
+<figure>
+  <img src="static/fig2_architecture.png" alt="DeltaFlow architecture" loading="lazy">
+  <figcaption>Left: the hybrid denoiser. Middle: the bidirectional GDN block with noise-adaptive control of the decay &alpha;<sub>t</sub> and write strength &beta;<sub>t</sub>. Right: the Alternating-Scan (A) and Parallel-Scan (P) variants.</figcaption>
+</figure>
+
+<h2>Results</h2>
+<p><b>OpenWebText, SDE32 / CFG 3</b> (generated PPL under GPT-2 Large, unigram entropy; 95% bootstrap intervals over samples of one trained checkpoint).</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Method</th><th>Train tokens</th><th>PPL &darr;</th><th>Entropy &uarr;</th></tr></thead>
+<tbody>
+<tr><td>ELF-full</td><td>45B</td><td>24.218 <small>[23.676, 24.647]</small></td><td>5.069</td></tr>
+<tr><td>LION-S</td><td>45B</td><td>24.715 <small>[24.136, 25.306]</small></td><td>4.967</td></tr>
+<tr class="ours"><td>DeltaFlow-A</td><td>36B</td><td>24.724 <small>[24.205, 25.275]</small></td><td>5.149</td></tr>
+<tr class="ours"><td>DeltaFlow-P</td><td>36B</td><td><b>21.228</b> <small>[20.737, 21.721]</small></td><td>5.084</td></tr>
+</tbody></table></div>
+
+<p style="margin-top:22px"><b>Denoiser-only throughput</b> on one H100 (16,384 tokens per step, FP32), speed-up over ELF-full.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Length &times; batch</th><th>ELF-full tok/s</th><th>LION-S</th><th>DeltaFlow-A</th><th>DeltaFlow-P</th></tr></thead>
+<tbody>
+<tr><td>1k &times; 16</td><td>86,571</td><td>1.35&times;</td><td>1.56&times;</td><td>1.16&times;</td></tr>
+<tr><td>2k &times; 8</td><td>65,477</td><td>1.59&times;</td><td>1.83&times;</td><td>1.41&times;</td></tr>
+<tr><td>4k &times; 4</td><td>43,715</td><td>1.96&times;</td><td>2.21&times;</td><td>1.78&times;</td></tr>
+<tr><td>8k &times; 2</td><td>26,171</td><td>2.39&times;</td><td>2.64&times;</td><td>2.25&times;</td></tr>
+<tr><td>16k &times; 1</td><td>14,473</td><td>2.78&times;</td><td>3.04&times;</td><td>2.72&times;</td></tr>
+</tbody></table></div>
+
+<p style="margin-top:22px"><b>Complete SDE32 generation</b> (32 denoiser calls plus decoding, BF16, one H100, 16,384 tokens per batch; ELF uses FlashAttention, DeltaFlow uses the fused inference kernels in this repository).</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Length &times; batch</th><th>ELF-B (s)</th><th>DeltaFlow-A (s)</th><th>DeltaFlow-P (s)</th></tr></thead>
+<tbody>
+<tr><td>1k &times; 16</td><td>1.041</td><td>0.818 <small>(1.27&times;)</small></td><td>0.850 <small>(1.22&times;)</small></td></tr>
+<tr><td>2k &times; 8</td><td>1.106</td><td>0.759 <small>(1.46&times;)</small></td><td>0.855 <small>(1.29&times;)</small></td></tr>
+<tr><td>4k &times; 4</td><td>1.222</td><td>0.801 <small>(1.52&times;)</small></td><td>0.898 <small>(1.36&times;)</small></td></tr>
+</tbody></table></div>
+<p class="note">Median wall-clock per batch. With small batches (e.g. 1k &times; 4) the GPU is not saturated and DeltaFlow is slower than ELF. The full-attention layers keep the complete model quadratic in length. Conditional results (WMT14 De&ndash;En, XSum) are in the paper.</p>
+
+<h2>Code and models</h2>
+<pre><code>git clone https://github.com/KwongFuk/DeltaFlow-Code && cd DeltaFlow-Code
+pip install -r requirements.txt
+python scripts/sample.py --model deltaflow-p --num-samples 4          # generate text
+python scripts/eval_genppl.py --model deltaflow-p --num-samples 1000  # Gen.PPL + entropy
+torchrun --nproc_per_node 4 scripts/train.py --variant deltaflow-p --output-dir runs/p</code></pre>
+<p>Released checkpoints: the EMA weights of DeltaFlow-A and DeltaFlow-P at the end of epoch 4 (update 76,068, 36B tokens) on OpenWebText, 110.3M parameters each.</p>
+
+<h2>Citation</h2>
+<pre><code>@inproceedings{guo2027deltaflow,
+  title     = {DeltaFlow: Noise-Adaptive Bidirectional Gated Delta Networks for Embedded Language Flows},
+  author    = {Guo, Guangfu and Lu, Xiaoqian and Pang, Linsey and Yao, Weiran and Chen, Haolin and Liu, Kunpeng and Cheng, Long},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</code></pre>
+<footer>DeltaFlow builds on <a href="https://github.com/lillian039/ELF">Embedded Language Flows</a> and <a href="https://github.com/fla-org/flash-linear-attention">flash-linear-attention</a>.</footer>
+</main>
+</body>
+</html>
