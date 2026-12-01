@@ -1,30 +1,82 @@
-# DeltaFlow
+<div align="center">
 
-Official code for **DeltaFlow: Noise-Adaptive Bidirectional Gated Delta Networks for Embedded Language Flows** (AAAI 2027).
+<img src="docs/static/logo.svg" height="72" alt="DeltaFlow logo">
 
-[Project page](https://kwongfuk.github.io/DeltaFlow-Code/) · [Paper (arXiv)](https://arxiv.org/abs/2608.01240) · [Models](https://huggingface.co/KwongFuk)
+# DeltaFlow: Noise-Adaptive Bidirectional Gated Delta Networks for Embedded Language Flows
 
-DeltaFlow replaces nine of the twelve full-attention layers of an [Embedded Language Flows](https://github.com/lillian039/ELF) (ELF) denoiser with bidirectional Gated Delta Network (GDN) layers:
+Guangfu Guo<sup>1,2</sup>, Xiaoqian Lu<sup>3</sup>, Linsey Pang<sup>4</sup>, Weiran Yao<sup>5</sup>, Haolin Chen<sup>5</sup>, Kunpeng Liu<sup>1,2</sup>, Long Cheng<sup>1</sup>
 
-- **prefix-preserving bidirectional scans**: only the target-token body is reversed; ELF's time / mode / self-conditioning tokens keep their positions;
-- **DeltaFlow-A** (alternating scan across layers) and **DeltaFlow-P** (forward and reverse-body scans in every layer, merged by a mean);
-- **noise-adaptive memory control**: the GDN decay and write rates are shifted by the diffusion-time embedding;
-- **scheduled Temporal State Consistency (TSC)**, a training-only regularizer between neighbouring noise levels.
+<sup>1</sup>Clemson University &nbsp; <sup>2</sup>CLAIM Lab &nbsp; <sup>3</sup>University of Ottawa &nbsp; <sup>4</sup>PayPal &nbsp; <sup>5</sup>actAVA AI
 
-## Install
+**AAAI 2027**
+
+[Project page](https://kwongfuk.github.io/DeltaFlow-Code/) &nbsp;|&nbsp; [Paper (arXiv)](https://arxiv.org/abs/2608.01240) &nbsp;|&nbsp; [Model Zoo](#model-zoo)
+
+</div>
+
+<p align="center">
+  <img src="docs/static/fig2_architecture.png" width="100%" alt="DeltaFlow architecture">
+</p>
+
+[Embedded Language Flows](https://github.com/lillian039/ELF) (ELF) generate text by denoising continuous
+token latents with a full-attention Transformer, paying quadratic sequence-mixing cost at every sampling
+step. **DeltaFlow** replaces nine of its twelve attention layers with bidirectional
+[Gated DeltaNet](https://github.com/NVlabs/GatedDeltaNet) (GDN) layers and keeps the rest of ELF unchanged:
+
+- **Prefix-preserving bidirectional scans.** Only the text body is reversed; ELF's mode, time and
+  self-conditioning tokens keep their positions, so both scan directions read them first.
+- **Two realizations.** **DeltaFlow-A** alternates the scan direction across layers; **DeltaFlow-P** runs
+  a forward and a reverse-body scan in every layer with shared parameters and averages them.
+- **Noise-adaptive memory control.** The GDN decay and write rates receive learned shifts from the
+  diffusion-time embedding.
+- **Temporal State Consistency (TSC)**, a training-only loss that aligns layer-6 states at two nearby
+  noise levels on the same noise draw.
+- **Fused Triton inference kernels** around the flash-linear-attention GDN scan, used for the generation
+  speed numbers.
+
+## Results
+
+**OpenWebText, SDE32 sampler, guidance 3** (generated PPL under GPT-2 Large, unigram entropy; 95%
+bootstrap intervals over 1,000 samples of one checkpoint)
+
+| Model | Train tokens | PPL &darr; | Entropy &uarr; |
+|---|---|---|---|
+| ELF-full | 45B | 24.218 [23.676, 24.647] | 5.069 |
+| LION-S | 45B | 24.715 [24.136, 25.306] | 4.967 |
+| DeltaFlow-A | 36B | 24.724 [24.205, 25.275] | 5.149 |
+| **DeltaFlow-P** | 36B | **21.228** [20.737, 21.721] | 5.084 |
+
+**Throughput on one H100**, speed-up over ELF
+
+| Length &times; batch | Denoiser: A | Denoiser: P | Full SDE32 generation: A | Full SDE32 generation: P |
+|---|---|---|---|---|
+| 1k &times; 16 | 1.56&times; | 1.16&times; | 1.27&times; | 1.22&times; |
+| 2k &times; 8 | 1.83&times; | 1.41&times; | 1.46&times; | 1.29&times; |
+| 4k &times; 4 | 2.21&times; | 1.78&times; | 1.52&times; | 1.36&times; |
+| 8k &times; 2 | 2.64&times; | 2.25&times; | | |
+| 16k &times; 1 | 3.04&times; | 2.72&times; | | |
+
+Denoiser: forward + backward, FP32, 16,384 tokens per step. Full generation: 32 denoiser calls plus
+decoding, BF16, DeltaFlow with the fused kernels vs ELF-B with FlashAttention. With small batches the GPU
+is not saturated and DeltaFlow is slower than ELF.
+
+## Model Zoo
+
+EMA weights at update 76,068 (end of epoch 4, 36B tokens) on OpenWebText, 110.3M parameters each.
+
+| Model | Scan | TSC | Paper PPL / entropy | Download |
+|---|---|---|---|---|
+| DeltaFlow-A | alternating | no | 24.724 / 5.149 | coming soon |
+| DeltaFlow-P | parallel | yes | 21.228 / 5.084 | coming soon |
+
+The paper numbers are single runs with one sampling seed; other seeds move PPL by a few tenths
+(DeltaFlow-P, seeds 1001&ndash;1004: 21.59&ndash;22.32).
+
+## Installation
 
 ```bash
 pip install -r requirements.txt   # PyTorch 2.6, Triton 3.2, flash-linear-attention 0.4.1
 ```
-
-## Released models
-
-| Model | Data | Params | Weights | PPL / entropy (paper, SDE32 CFG 3) |
-|---|---|---|---|---|
-| DeltaFlow-A | OpenWebText, 36B tokens (4 epochs) | 110.3M | `KwongFuk/DeltaFlow-A-OWT` | 24.724 / 5.149 |
-| DeltaFlow-P | OpenWebText, 36B tokens (4 epochs) | 110.3M | `KwongFuk/DeltaFlow-P-OWT` | 21.228 / 5.084 |
-
-Both are the EMA weights at update 76,068 (end of epoch 4). The released DeltaFlow-A was trained without TSC; DeltaFlow-P with TSC (weight 0.05, cosine decay between 50% and 90% of a 95,085-update schedule).
 
 ## Generate and evaluate
 
