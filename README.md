@@ -2,7 +2,7 @@
 
 Official code for **DeltaFlow: Noise-Adaptive Bidirectional Gated Delta Networks for Embedded Language Flows** (AAAI 2027).
 
-[Project page](https://kwongfuk.github.io/DeltaFlow-Code/) · Paper (coming soon) · [Models](https://huggingface.co/KwongFuk)
+[Project page](https://kwongfuk.github.io/DeltaFlow-Code/) · [Paper (arXiv)](https://arxiv.org/abs/2608.01240) · [Models](https://huggingface.co/KwongFuk)
 
 DeltaFlow replaces nine of the twelve full-attention layers of an [Embedded Language Flows](https://github.com/lillian039/ELF) (ELF) denoiser with bidirectional Gated Delta Network (GDN) layers:
 
