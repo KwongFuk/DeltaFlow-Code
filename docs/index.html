@@ -119,6 +119,15 @@ footer svg{width:34px;height:34px;display:block;margin:0 auto 8px}
 @media(prefers-reduced-motion:reduce){.mascot{animation:none}.anim{display:none}}
 @media(max-width:900px){.teaser,.res,.cards,.figs{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:7px 5px}.row,.axis{grid-template-columns:6.6em minmax(0,1fr) 3.2em;gap:8px}.row .lab{font-size:14px}.bar nav a:nth-child(n+3){display:none}.mascot{width:72px;height:72px}.authors{font-size:16px}.authors span{margin:0 6px}.stats div{padding:16px 14px}.sparkle{display:none}.scan{min-height:250px}}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h2 .chip{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:14px;background:var(--pinkSoft);color:var(--pink);vertical-align:-6px;margin-right:10px}
+h2 .chip .ic{width:22px;height:22px}
+.tint h2 .chip{background:var(--card)}
+.stats .si{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--card);color:var(--blue);margin-bottom:12px}
+.stats .si .ic{width:21px;height:21px}
+.steps .n .ic{width:19px;height:19px;stroke:#fff}
+.tri{position:absolute;pointer-events:none;opacity:.75}
+@media(max-width:600px){.tri{display:none}h2 .chip{width:34px;height:34px;border-radius:12px}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -132,6 +141,22 @@ footer svg{width:34px;height:34px;display:block;margin:0 auto 8px}
       <path d="M8 40 L22 40" stroke="#5b78ff" stroke-width="5" stroke-linecap="round"/><path d="M14 34 L22 40 L14 46" stroke="#5b78ff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M92 40 L78 40" stroke="#d9407f" stroke-width="5" stroke-linecap="round"/><path d="M86 34 L78 40 L86 46" stroke="#d9407f" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
+    <symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4 1.3-4-2-6-2.5m12 4.5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M3 6l6 6 4-4 8 8"/><path d="M15 16h6v-6"/></symbol>
+    <symbol id="i-stack" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12c2.5-5 4.5-5 7 0s4.5 5 7 0 4-5 6-2"/><path d="M2 18h20" opacity=".5"/></symbol>
+    <symbol id="i-anchor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M12 7.5V21M5 13a7 7 0 0 0 14 0M8 11h8"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24"><path d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 14 4-5"/></symbol>
   </defs>
 </svg>
 
@@ -141,7 +166,7 @@ footer svg{width:34px;height:34px;display:block;margin:0 auto 8px}
 </div></header>
 
 <section class="band pad" id="top"><div class="wrap head">
-  <span class="sparkle" style="left:12%;top:16%">✦</span><span class="sparkle" style="right:14%;top:28%;color:var(--blue)">✦</span><span class="sparkle" style="left:20%;top:58%;font-size:14px;color:var(--orange)">✦</span><span class="sparkle" style="right:22%;top:66%;font-size:16px">✦</span>
+  <svg class="tri" style="left:10%;top:14%;width:26px" viewBox="0 0 20 18"><path d="M10 1 19 17H1z" fill="#5b78ff" opacity=".8"/></svg><svg class="tri" style="right:12%;top:24%;width:20px;transform:rotate(18deg)" viewBox="0 0 20 18"><path d="M10 1 19 17H1z" fill="#d9407f" opacity=".75"/></svg><svg class="tri" style="left:19%;top:60%;width:15px;transform:rotate(-20deg)" viewBox="0 0 20 18"><path d="M10 1 19 17H1z" fill="none" stroke="#d98a16" stroke-width="2.5"/></svg><svg class="tri" style="right:20%;top:64%;width:17px;transform:rotate(200deg)" viewBox="0 0 20 18"><path d="M10 1 19 17H1z" fill="none" stroke="#5b78ff" stroke-width="2.5"/></svg><svg class="tri" style="left:30%;top:8%;width:11px" viewBox="0 0 20 18"><path d="M10 1 19 17H1z" fill="#d9407f" opacity=".5"/></svg>
   <svg class="mascot" role="img" aria-label="DeltaFlow mascot"><use href="#delta"/></svg>
   <h1><span class="df">DeltaFlow</span>: Noise-Adaptive Bidirectional Gated Delta Networks for Embedded Language Flows</h1>
   <div class="tag"><span>AAAI 2027</span><span>9 of 12 attention layers become linear-time GDN</span><span>continuous diffusion language models</span></div>
@@ -150,10 +175,10 @@ footer svg{width:34px;height:34px;display:block;margin:0 auto 8px}
   </div>
   <div class="aff"><span><sup>1</sup>Clemson University</span><span><sup>2</sup>CLAIM Lab</span><span><sup>3</sup>University of Ottawa</span><span><sup>4</sup>PayPal</span><span><sup>5</sup>actAVA AI</span></div>
   <div class="links">
-    <a class="btn" href="https://arxiv.org/abs/2608.01240">Paper <small>arXiv</small></a>
-    <a class="btn" href="https://github.com/KwongFuk/DeltaFlow-Code">Code</a>
-    <a class="btn" href="https://huggingface.co/KwongFuk">Models</a>
-    <a class="btn blue" href="#results">Results ↓</a>
+    <a class="btn" href="https://arxiv.org/abs/2608.01240"><svg class="ic"><use href="#i-paper"/></svg>Paper <small>arXiv</small></a>
+    <a class="btn" href="https://github.com/KwongFuk/DeltaFlow-Code"><svg class="ic"><use href="#i-github"/></svg>Code</a>
+    <a class="btn" href="#code"><svg class="ic"><use href="#i-cube"/></svg>Models</a>
+    <a class="btn blue" href="#results"><svg class="ic"><use href="#i-chart"/></svg>Results ↓</a>
   </div>
 </div></section>
 
@@ -165,27 +190,27 @@ footer svg{width:34px;height:34px;display:block;margin:0 auto 8px}
       <div class="scan" id="scan" role="img" aria-label="Forward scan and reverse scan over the text body, prefix tokens unmoved, outputs merged."></div>
     </div>
     <div class="stats">
-      <div><b>21.23</b><span>generated PPL of DeltaFlow-P on OpenWebText, vs 24.22 for full-attention ELF</span></div>
-      <div><b>36B</b><span>training tokens, vs 45B for the ELF baseline it beats</span></div>
-      <div><b>2.72×</b><span>denoiser throughput over ELF at 16k tokens (DeltaFlow-P)</span></div>
-      <div><b>1.52×</b><span>faster complete 32-step generation at 4k (DeltaFlow-A)</span></div>
+      <div><span class="si"><svg class="ic"><use href="#i-down"/></svg></span><b>21.23</b><span>generated PPL of DeltaFlow-P on OpenWebText, vs 24.22 for full-attention ELF</span></div>
+      <div><span class="si"><svg class="ic"><use href="#i-stack"/></svg></span><b>36B</b><span>training tokens, vs 45B for the ELF baseline it beats</span></div>
+      <div><span class="si"><svg class="ic"><use href="#i-bolt"/></svg></span><b>2.72×</b><span>denoiser throughput over ELF at 16k tokens (DeltaFlow-P)</span></div>
+      <div><span class="si"><svg class="ic"><use href="#i-clock"/></svg></span><b>1.52×</b><span>faster complete 32-step generation at 4k (DeltaFlow-A)</span></div>
     </div>
   </div>
 </div></section>
 
 <section class="band pad" id="abstract"><div class="narrow">
-  <h2>Abstract</h2>
+  <h2><span class="chip"><svg class="ic"><use href="#i-book"/></svg></span>Abstract</h2>
   <p>Embedded Language Flows (ELF) rely primarily on full non-causal attention for iterative denoising, repeatedly incurring quadratic sequence-mixing cost at each sampling step. Gated Delta Networks (GDNs) provide an efficient recurrent alternative, but their standard causal formulation cannot directly capture the bidirectional context required by ELF. We introduce DeltaFlow, a noise-adaptive bidirectional GDN backbone for continuous language denoising. We study two variants: DeltaFlow-A, which alternates scan directions across layers, and DeltaFlow-P, which performs parallel forward and backward scans within each layer. We further introduce noise-adaptive memory control and scheduled Temporal State Consistency (TSC) to stabilize hidden representations across nearby noise levels. On OpenWebText, using a 32-step stochastic differential equation sampler, DeltaFlow-P reduces generated perplexity from 24.218 for the full-attention ELF baseline to 21.228 while maintaining comparable unigram entropy, with 36B training-token exposure compared with 45B for the baseline. In a denoiser-only benchmark, DeltaFlow-P achieves a 2.72× throughput speedup over the full-attention baseline at a sequence length of 16k. These results show that DeltaFlow is a promising alternative to dense attention for efficient continuous language denoising.</p>
 </div></section>
 
 <section class="band pad tint method" id="method"><div class="wrap">
-  <h2>Swap the mixer, keep everything else from ELF</h2>
+  <h2><span class="chip"><svg class="ic"><use href="#i-layers"/></svg></span>Swap the mixer, keep everything else from ELF</h2>
   <p class="sub">Same frozen T5 latents, same denoising and decoder losses, same sampler. Only the denoising network changes.</p>
   <div class="steps">
-    <div><span class="n">1</span><h3>Prefix-preserving scans</h3><p>Only the text body is reversed; control tokens keep their positions.</p></div>
-    <div><span class="n">2</span><h3>Two realizations</h3><p>DeltaFlow-A alternates direction across layers; DeltaFlow-P runs both scans per layer and averages them.</p></div>
-    <div><span class="n">3</span><h3>Noise-adaptive memory</h3><p>Decay and write rates get learned shifts from the diffusion time.</p></div>
-    <div><span class="n">4</span><h3>Temporal State Consistency</h3><p>A training-only loss aligns layer-6 states at two nearby noise levels.</p></div>
+    <div><span class="n"><svg class="ic"><use href="#i-swap"/></svg></span><h3>Prefix-preserving scans</h3><p>Only the text body is reversed; control tokens keep their positions.</p></div>
+    <div><span class="n"><svg class="ic"><use href="#i-layers"/></svg></span><h3>Two realizations</h3><p>DeltaFlow-A alternates direction across layers; DeltaFlow-P runs both scans per layer and averages them.</p></div>
+    <div><span class="n"><svg class="ic"><use href="#i-wave"/></svg></span><h3>Noise-adaptive memory</h3><p>Decay and write rates get learned shifts from the diffusion time.</p></div>
+    <div><span class="n"><svg class="ic"><use href="#i-anchor"/></svg></span><h3>Temporal State Consistency</h3><p>A training-only loss aligns layer-6 states at two nearby noise levels.</p></div>
   </div>
   <div class="figs">
     <img class="fig" src="static/fig1_framework.png" alt="DeltaFlow training framework" loading="lazy">
@@ -195,7 +220,7 @@ footer svg{width:34px;height:34px;display:block;margin:0 auto 8px}
 </div></section>
 
 <section class="band pad" id="results"><div class="wrap">
-  <h2>Lower perplexity than ELF, from fewer tokens</h2>
+  <h2><span class="chip"><svg class="ic"><use href="#i-chart"/></svg></span>Lower perplexity than ELF, from fewer tokens</h2>
   <p class="sub">OpenWebText, SDE sampler with 32 steps and guidance 3. One trained checkpoint per method; intervals are 95% bootstrap over generated samples.</p>
   <div class="res">
     <div class="panel">
@@ -214,7 +239,7 @@ footer svg{width:34px;height:34px;display:block;margin:0 auto 8px}
 </div></section>
 
 <section class="band pad tint"><div class="wrap">
-  <h2>Complete generation, wall-clock</h2>
+  <h2><span class="chip"><svg class="ic"><use href="#i-gauge"/></svg></span>Complete generation, wall-clock</h2>
   <p class="sub">32 denoiser calls plus decoding, BF16, one H100, 16,384 tokens per batch. ELF runs FlashAttention; DeltaFlow runs the fused Triton kernels in the code release.</p>
   <div class="scroll"><table>
     <thead><tr><th>Length × batch</th><th>ELF-B</th><th>DeltaFlow-A</th><th>DeltaFlow-P</th></tr></thead>
@@ -228,7 +253,7 @@ footer svg{width:34px;height:34px;display:block;margin:0 auto 8px}
 </div></section>
 
 <section class="band pad" id="code"><div class="wrap">
-  <h2>Code and models</h2>
+  <h2><span class="chip"><svg class="ic"><use href="#i-code"/></svg></span>Code and models</h2>
   <p class="sub">The core model, the Triton inference kernels, training with the paper recipe, the SDE sampler and the Gen.PPL evaluation.</p>
   <div class="cards">
     <div class="card">
@@ -249,7 +274,7 @@ torchrun --nproc_per_node 4 scripts/train.py \
 </div></section>
 
 <section class="band pad tint" id="bibtex"><div class="wrap">
-  <h2>BibTeX</h2>
+  <h2><span class="chip"><svg class="ic"><use href="#i-quote"/></svg></span>BibTeX</h2>
   <div class="bib">
 <pre id="bibtext">@inproceedings{guo2027deltaflow,
   title     = {DeltaFlow: Noise-Adaptive Bidirectional Gated Delta Networks for Embedded Language Flows},

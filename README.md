@@ -10,7 +10,12 @@ Guangfu Guo<sup>1,2</sup>, Xiaoqian Lu<sup>3</sup>, Linsey Pang<sup>4</sup>, Wei
 
 **AAAI 2027**
 
-[Project page](https://kwongfuk.github.io/DeltaFlow-Code/) &nbsp;|&nbsp; [Paper (arXiv)](https://arxiv.org/abs/2608.01240) &nbsp;|&nbsp; [Model Zoo](#model-zoo)
+[![arXiv](https://img.shields.io/badge/arXiv-2608.01240-b31b1b.svg?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2608.01240)
+[![AAAI 2027](https://img.shields.io/badge/AAAI-2027-5b78ff.svg)](https://arxiv.org/abs/2608.01240)
+[![Project page](https://img.shields.io/badge/Project-page-d9407f.svg)](https://kwongfuk.github.io/DeltaFlow-Code/)
+[![Models](https://img.shields.io/badge/%F0%9F%A4%97%20Models-coming%20soon-f2a93b.svg)](#model-zoo)
+[![License: MIT](https://img.shields.io/badge/License-MIT-11875d.svg)](LICENSE)
+[![PyTorch 2.6](https://img.shields.io/badge/PyTorch-2.6-ee4c2c.svg?logo=pytorch&logoColor=white)](https://pytorch.org/)
 
 </div>
 
