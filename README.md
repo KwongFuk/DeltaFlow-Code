@@ -90,4 +90,4 @@ The fused inference path (`set_fused_inference(True)`) applies to BF16 inference
 
 ## Acknowledgements
 
-DeltaFlow builds on [ELF](https://github.com/lillian039/ELF) (MIT), [flash-linear-attention](https://github.com/fla-org/flash-linear-attention) and [Muon](https://github.com/KellerJordan/Muon) (MIT). Released under the MIT license.
+We thank the authors of [ELF](https://github.com/lillian039/ELF) and [Gated DeltaNet](https://github.com/NVlabs/GatedDeltaNet) for releasing their code and models; DeltaFlow is built on both. We also use [flash-linear-attention](https://github.com/fla-org/flash-linear-attention) and [Muon](https://github.com/KellerJordan/Muon) (MIT). Released under the MIT license.
