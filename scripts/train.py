@@ -75,6 +75,7 @@ def main():
     encoder = load_encoder(device)
     loader, sampler = make_loader(load_owt(args.data), micro, args.max_length, tokenizer.pad_token_id,
                                   args.seed, rank, world, args.num_workers)
+    assert len(loader) > 0, "empty data loader"
     warmup = max(1, int(args.warmup_epochs * len(loader)) // accum)
 
     model = FlowDeltaModel(config).to(device)
@@ -85,14 +86,16 @@ def main():
     latest = args.output_dir / "latest.pt"
     if latest.exists():
         state = torch.load(latest, map_location="cpu", weights_only=False)
-        model.load_state_dict(state["model"]); optimizer.load_state_dict(state["optimizer"])
+        model.load_state_dict(state["model"])
+        optimizer.load_state_dict(torch.load(args.output_dir / f"latest-optim-rank{rank}.pt",
+                                             map_location="cpu", weights_only=False))
         scheduler.load_state_dict(state["scheduler"])
         ema = {k: v.to(device) for k, v in state["ema"].items()}
         step, epoch, skip = state["step"], state["epoch"], state["batch_in_epoch"]
         torch.cuda.set_rng_state(state["cuda_rng"][rank].cpu() if isinstance(state["cuda_rng"], list) else state["cuda_rng"])
     ddp = DDP(model, device_ids=[local_rank], find_unused_parameters=True) if distributed else model
+    args.output_dir.mkdir(parents=True, exist_ok=True)
     if rank == 0:
-        args.output_dir.mkdir(parents=True, exist_ok=True)
         (args.output_dir / "config.json").write_text(json.dumps(
             {**vars(config), "train": {k: str(v) for k, v in vars(args).items()},
              "micro_batch": micro, "grad_accum": accum, "warmup_updates": warmup}, indent=1))
@@ -107,7 +110,11 @@ def main():
                 gathered = [torch.empty_like(rng.cuda()) for _ in range(world)]
                 dist.all_gather(gathered, rng.cuda())
                 rng = [g.cpu() for g in gathered]
-            payload.update(model=model.state_dict(), optimizer=optimizer.state_dict(),
+            # Muon keeps each matrix's momentum on the rank that owns it: save every rank.
+            opt_tmp = args.output_dir / f"latest-optim-rank{rank}.tmp"
+            torch.save(optimizer.state_dict(), opt_tmp)
+            opt_tmp.replace(args.output_dir / f"latest-optim-rank{rank}.pt")
+            payload.update(model=model.state_dict(),
                            scheduler=scheduler.state_dict(), epoch=epoch, batch_in_epoch=batch_idx + 1,
                            cuda_rng=rng)
         if rank == 0:

@@ -24,6 +24,21 @@ def set_fused_inference(enabled: bool) -> None:
     _FUSED_INFERENCE = bool(enabled)
 
 
+def _fla_chunk_with_gate():
+    """The fused path needs FLA >= 0.5 (``use_gate_in_kernel``); older releases drop it silently."""
+
+    import inspect
+
+    from fla.ops.gated_delta_rule import chunk_gated_delta_rule
+
+    if "use_gate_in_kernel" not in inspect.signature(chunk_gated_delta_rule).parameters:
+        raise RuntimeError(
+            "set_fused_inference(True) requires flash-linear-attention==0.5.1 "
+            "(chunk_gated_delta_rule must accept use_gate_in_kernel)"
+        )
+    return chunk_gated_delta_rule
+
+
 def _fused_inference_enabled(x: torch.Tensor) -> bool:
     return (
         _FUSED_INFERENCE
@@ -251,8 +266,8 @@ def _gdn_scan(
         from fla.ops.gated_delta_rule import chunk_gated_delta_rule
     except ImportError as exc:
         raise RuntimeError(
-            "CUDA DeltaFlow requires flash-linear-attention==0.4.1; "
-            "install the reviewer-package requirements."
+            "CUDA DeltaFlow requires flash-linear-attention==0.5.1; "
+            "install requirements.txt."
         ) from exc
     output, _ = chunk_gated_delta_rule(
         q=q,
@@ -330,11 +345,11 @@ class DeltaFlowGDNMixer(nn.Module):
         """Inference-only path: two Triton kernels around the same FLA chunk scan.
 
         Covers padding-free BF16 inference; gives the same outputs as the reference
-        path below (see ``tests/test_fused_inference.py``).
+        path below (checked on H100 and L40S; other GPUs can differ by rounding).
         """
-        from fla.ops.gated_delta_rule import chunk_gated_delta_rule
-
         from .kernels.fused_infer import lion_merge_norm, lion_prep
+
+        chunk_gated_delta_rule = _fla_chunk_with_gate()
 
         cp = self.core_proj(x).contiguous()
         conv_w = torch.cat(
@@ -431,7 +446,7 @@ class DeltaFlowGDNMixer(nn.Module):
         t_emb: torch.Tensor,
         valid_lengths: torch.Tensor | None = None,
     ) -> torch.Tensor:
-        if attention_mask is None and _fused_inference_enabled(x) and self.head_dim == 64:
+        if attention_mask is None and not self.training and _fused_inference_enabled(x) and self.head_dim == 64:
             return self._fused_forward(x, prefix_len=prefix_len, t_emb=t_emb)
         if valid_lengths is None:
             valid_lengths = _valid_lengths(
@@ -627,7 +642,7 @@ class FlowDeltaBlock(nn.Module):
 
 
 class FlowDeltaModel(nn.Module):
-    """Reviewer-facing implementation of the two models reported in the paper."""
+    """DeltaFlow-A / DeltaFlow-P denoiser (ELF interface: prefix tokens + text body)."""
 
     def __init__(self, config: FlowDeltaConfig):
         super().__init__()

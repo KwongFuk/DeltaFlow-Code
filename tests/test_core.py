@@ -63,3 +63,13 @@ def test_loss_both_branches_backward():
             loss.backward()
             assert torch.isfinite(loss)
             assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in model.parameters())
+
+
+def test_tsc_loss_is_mean_over_hidden_dims():
+    # TSC = mean over tokens of mean over hidden dims of ||normalize(a) - normalize(b)||^2 terms.
+    import torch.nn.functional as F
+    a, b = torch.randn(2, 5, 32), torch.randn(2, 5, 32)
+    ref = (F.normalize(a, dim=-1) - F.normalize(b, dim=-1)).square().mean(dim=-1).mean()
+    from deltaflow.losses import masked_mean
+    got = masked_mean((F.normalize(a, dim=-1) - F.normalize(b, dim=-1)).square().mean(dim=-1), torch.ones(2, 5))
+    torch.testing.assert_close(got, ref)

@@ -1,0 +1,13 @@
+[project]
+name = "deltaflow"
+version = "1.0.0"
+description = "DeltaFlow: Noise-Adaptive Bidirectional Gated Delta Networks for Embedded Language Flows"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+
+[tool.setuptools.packages.find]
+include = ["deltaflow*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -15,12 +15,23 @@ LATENT_STD = 0.2  # ELF latent normalisation: x0 = encoder(ids) / 0.2
 def load_owt(path: str = ELF_OWT_DATASET):
     from datasets import load_dataset, load_from_disk
 
+    def first_split(ds):
+        if hasattr(ds, "keys"):
+            ds = ds["train"] if "train" in ds else ds[next(iter(ds.keys()))]
+        return ds
+
     try:
-        ds = load_dataset(path)
+        ds = first_split(load_dataset(path))
     except Exception:
-        ds = load_from_disk(path)
-    if hasattr(ds, "keys"):
-        ds = ds["train"] if "train" in ds else ds[next(iter(ds.keys()))]
+        ds = first_split(load_from_disk(path))
+    # ELF uploaded this dataset with save_to_disk: load_dataset then returns a one-row
+    # table of file metadata. Download the snapshot and read it with load_from_disk.
+    if len(ds) == 1 and any(col.startswith("_") for col in ds.column_names):
+        from huggingface_hub import snapshot_download
+
+        ds = first_split(load_from_disk(snapshot_download(path, repo_type="dataset")))
+    if "input_ids" not in ds.column_names or len(ds) < 2:
+        raise ValueError(f"{path}: expected a tokenized dataset with an input_ids column, got {ds}")
     return ds
 
 

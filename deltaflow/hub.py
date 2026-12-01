@@ -10,10 +10,8 @@ import torch
 from .config import FlowDeltaConfig
 from .model import FlowDeltaModel
 
-HF_REPOS = {
-    "deltaflow-a": "KwongFuk/DeltaFlow-A-OWT",
-    "deltaflow-p": "KwongFuk/DeltaFlow-P-OWT",
-}
+# Hugging Face repositories of the released checkpoints (filled in at release time).
+HF_REPOS: dict[str, str] = {}
 
 
 def from_pretrained(name_or_path: str, device="cpu", max_length: int | None = None) -> FlowDeltaModel:
@@ -25,8 +23,16 @@ def from_pretrained(name_or_path: str, device="cpu", max_length: int | None = No
     if not path.is_dir():
         from huggingface_hub import snapshot_download
 
+        if name_or_path in ("deltaflow-a", "deltaflow-p") and name_or_path not in HF_REPOS:
+            raise ValueError(f"{name_or_path}: weights not published yet; pass a local directory")
         path = Path(snapshot_download(HF_REPOS.get(name_or_path, name_or_path)))
     values = json.loads((path / "config.json").read_text())
+    variant = values.get("model_variant")
+    if variant not in ("deltaflow-a", "deltaflow-p"):
+        raise ValueError(f"{path}/config.json must name model_variant deltaflow-a or deltaflow-p")
+    expected = "alternating" if variant == "deltaflow-a" else "parallel"
+    if values.get("scan_mode") != expected:
+        raise ValueError(f"{path}/config.json: {variant} needs scan_mode={expected!r}")
     known = FlowDeltaConfig.__dataclass_fields__
     config = FlowDeltaConfig(**{k: v for k, v in values.items() if k in known})
     if max_length is not None:

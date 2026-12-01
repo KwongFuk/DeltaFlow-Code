@@ -75,7 +75,7 @@ The paper numbers are single runs with one sampling seed; other seeds move PPL b
 ## Installation
 
 ```bash
-pip install -r requirements.txt   # PyTorch 2.6, Triton 3.2, flash-linear-attention 0.4.1
+pip install -r requirements.txt   # PyTorch 2.6, Triton 3.2, flash-linear-attention 0.5.1
 ```
 
 ## Generate and evaluate
