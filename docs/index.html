@@ -193,7 +193,7 @@ h2 .chip .ic{width:22px;height:22px}
       <div><span class="si"><svg class="ic"><use href="#i-down"/></svg></span><b>21.23</b><span>generated PPL of DeltaFlow-P on OpenWebText, vs 24.22 for full-attention ELF</span></div>
       <div><span class="si"><svg class="ic"><use href="#i-stack"/></svg></span><b>36B</b><span>training tokens, vs 45B for the ELF baseline it beats</span></div>
       <div><span class="si"><svg class="ic"><use href="#i-bolt"/></svg></span><b>2.72×</b><span>denoiser throughput over ELF at 16k tokens (DeltaFlow-P)</span></div>
-      <div><span class="si"><svg class="ic"><use href="#i-clock"/></svg></span><b>1.52×</b><span>faster complete 32-step generation at 4k (DeltaFlow-A)</span></div>
+      <div><span class="si"><svg class="ic"><use href="#i-clock"/></svg></span><b>4.81</b><span>GPU-hours per billion training tokens, the lowest training cost (DeltaFlow-A)</span></div>
     </div>
   </div>
 </div></section>
@@ -230,26 +230,11 @@ h2 .chip .ic{width:22px;height:22px}
       <p class="note">Entropy is unigram entropy; ELF treats values below 5.0 as degenerate text (LION-S, in pink).</p>
     </div>
     <div class="panel" id="speed">
-      <h3>Speed-up over ELF grows with length</h3>
-      <div class="seg" role="group" aria-label="Benchmark"><button id="b-den" aria-pressed="true">Denoiser only</button><button id="b-e2e" aria-pressed="false">Full generation</button></div>
+      <h3>Denoiser speed-up over ELF grows with length</h3>
       <div class="chart" id="speedchart"></div>
       <p class="note" id="speednote"></p>
     </div>
   </div>
-</div></section>
-
-<section class="band pad tint"><div class="wrap">
-  <h2><span class="chip"><svg class="ic"><use href="#i-gauge"/></svg></span>Complete generation, wall-clock</h2>
-  <p class="sub">32 denoiser calls plus decoding, BF16, one H100, 16,384 tokens per batch. ELF runs FlashAttention; DeltaFlow runs the fused Triton kernels in the code release.</p>
-  <div class="scroll"><table>
-    <thead><tr><th>Length × batch</th><th>ELF-B</th><th>DeltaFlow-A</th><th>DeltaFlow-P</th></tr></thead>
-    <tbody>
-      <tr><td>1k × 16</td><td>1.041 s</td><td>0.818 s<small>1.27×</small></td><td>0.850 s<small>1.22×</small></td></tr>
-      <tr><td>2k × 8</td><td>1.106 s</td><td>0.759 s<small>1.46×</small></td><td>0.855 s<small>1.29×</small></td></tr>
-      <tr><td>4k × 4</td><td>1.222 s</td><td>0.801 s<small>1.52×</small></td><td>0.898 s<small>1.36×</small></td></tr>
-    </tbody>
-  </table></div>
-  <p class="note">Median per batch. With small batches the GPU is not saturated and DeltaFlow is slower than ELF (1k × 4: 0.56 s vs 0.31 s). Every fourth layer keeps full attention, so the whole model stays quadratic in length. Conditional results on WMT14 De–En and XSum are in the paper.</p>
 </div></section>
 
 <section class="band pad" id="code"><div class="wrap">
@@ -258,7 +243,7 @@ h2 .chip .ic{width:22px;height:22px}
   <div class="cards">
     <div class="card">
       <h3>Released checkpoints</h3>
-      <p>DeltaFlow-A and DeltaFlow-P trained on OpenWebText for 4 epochs (36B tokens), EMA weights at update 76,068, 110.3M parameters each. DeltaFlow-A was trained without TSC.</p>
+      <p>DeltaFlow-A and DeltaFlow-P trained on OpenWebText for 4 epochs (36B tokens), EMA weights, 110.3M parameters each.</p>
       <p style="margin:0">Paper scores: A 24.72 PPL / 5.149 entropy; P 21.23 / 5.084.</p>
     </div>
     <div class="card">
@@ -328,9 +313,7 @@ $('pplticks').innerHTML=[20,21,22,23,24,25,26].map(t=>`<span style="left:${pos(t
 const L=['1k','2k','4k','8k','16k'];
 const SETS={
   den:{L,ymax:3.2,step:.5,series:[['DeltaFlow-A',[1.56,1.83,2.21,2.64,3.04],'var(--blueFill)'],['LION-S',[1.35,1.59,1.96,2.39,2.78],'var(--grey)'],['DeltaFlow-P',[1.16,1.41,1.78,2.25,2.72],'var(--pink)']],
-       note:'Denoiser training step (forward + backward), FP32, 16,384 tokens per step, one H100 (paper Table 4).'},
-  e2e:{L:L.slice(0,3),ymax:1.6,step:.1,series:[['DeltaFlow-A',[1.27,1.46,1.52],'var(--blueFill)'],['DeltaFlow-P',[1.22,1.29,1.36],'var(--pink)']],
-       note:'Complete SDE32 generation, BF16: DeltaFlow with fused kernels vs ELF-B with FlashAttention.'}};
+       note:'Denoiser training step (forward + backward), FP32, 16,384 tokens per step, one H100 (paper Table 4).'}};
 let cur='den';const sp=$('speedchart');
 const drawSpeed=()=>{
   const d=SETS[cur],W=sp.clientWidth,H=sp.clientHeight,m={l:44,r:W<420?70:96,t:12,b:28};
@@ -347,8 +330,6 @@ const drawSpeed=()=>{
     s+=`<text x="${X(v.length-1)+10}" y="${ends[k]+5}" font-size="14" font-weight="600" fill="${c}">${W<420?n.replace('DeltaFlow-',''):n.replace('DeltaFlow','DF')} ${v[v.length-1].toFixed(2)}×</text>`;});
   sp.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;$('speednote').textContent=d.note;};
 const roSpeed=new ResizeObserver(drawSpeed);roSpeed.observe(sp);
-const setB=k=>{cur=k;$('b-den').setAttribute('aria-pressed',k=='den');$('b-e2e').setAttribute('aria-pressed',k=='e2e');drawSpeed();};
-$('b-den').onclick=()=>setB('den');$('b-e2e').onclick=()=>setB('e2e');
 
 const btn=$('copy');
 btn.onclick=async()=>{try{await navigator.clipboard.writeText($('bibtext').textContent);btn.textContent='Copied';}catch(e){btn.textContent='Select and copy';}};

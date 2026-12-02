@@ -149,7 +149,7 @@ def deltaflow_loss(
                                  return_state_repr=True, state_repr_layer=config.tsc_layer)
         online = F.normalize(out[2].float(), dim=-1)
         target = F.normalize(target.float(), dim=-1)
-        tsc = masked_mean((online - target).square().mean(dim=-1), loss_mask)  # mean over hidden dims, as trained
+        tsc = masked_mean((online - target).square().sum(dim=-1), loss_mask)  # Eq. (17): squared L2 norm
 
     loss = l2 + w_tsc * tsc
     return loss, {"loss": loss.detach(), "l2_loss": l2.detach(), "tsc_loss": tsc.detach(),

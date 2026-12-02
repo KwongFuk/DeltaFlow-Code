@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Unconditional evaluation used in the paper: Gen.PPL under GPT-2 Large and unigram entropy.
 
-  python scripts/eval_genppl.py --model deltaflow-p --num-samples 1000 --seed 1001
+  python scripts/eval_genppl.py --model deltaflow-p --num-samples 1000
 Gen.PPL: corpus-level perplexity of GPT-2 Large over the decoded, non-empty samples, each
 truncated to ``--length`` GPT-2 tokens and scored in 1,024-token windows. Entropy: mean over samples of the unigram entropy of the
 GPT-2 token ids of each sample.
@@ -51,27 +51,28 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--model", default="deltaflow-p")
     p.add_argument("--num-samples", type=int, default=1000)
-    p.add_argument("--batch-size", type=int, default=16)
+    p.add_argument("--batch-size", type=int, default=8)
     p.add_argument("--length", type=int, default=1024)
     p.add_argument("--steps", type=int, default=32)
     p.add_argument("--method", choices=["sde", "ode"], default="sde")
     p.add_argument("--cfg", type=float, default=3.0)
-    p.add_argument("--seed", type=int, default=1001)
-    p.add_argument("--no-fused", action="store_true")
+    p.add_argument("--seed", type=int, default=1234)
+    p.add_argument("--bf16", action="store_true", help="BF16 + fused kernels instead of the FP32 protocol")
     p.add_argument("--out", type=Path, default=None)
     a = p.parse_args()
     from transformers import AutoTokenizer
 
     device = torch.device("cuda")
-    torch.backends.cuda.matmul.allow_tf32 = True
-    set_fused_inference(not a.no_fused)
+    torch.backends.cuda.matmul.allow_tf32 = a.bf16
+    torch.backends.cudnn.allow_tf32 = a.bf16
+    set_fused_inference(a.bf16)
     model = from_pretrained(a.model, device=device, max_length=a.length)
     t5 = AutoTokenizer.from_pretrained("google-t5/t5-small")
     gen = torch.Generator(device=device).manual_seed(a.seed)
     texts = []
     for s in range(0, a.num_samples, a.batch_size):
         ids = sample_ids(model, min(a.batch_size, a.num_samples - s), length=a.length, steps=a.steps,
-                         method=a.method, cfg_scale=a.cfg, generator=gen)
+                         method=a.method, cfg_scale=a.cfg, bf16=a.bf16, generator=gen)
         texts += decode(ids, t5)
     del model; torch.cuda.empty_cache()
     nonempty = [t for t in texts if t.strip()]

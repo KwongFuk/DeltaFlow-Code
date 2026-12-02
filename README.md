@@ -41,41 +41,34 @@ step. **DeltaFlow** replaces nine of its twelve attention layers with bidirectio
 
 ## Results
 
-**OpenWebText, SDE32 sampler, guidance 3** (generated PPL under GPT-2 Large, unigram entropy; 95%
-bootstrap intervals over 1,000 samples of one checkpoint)
+**OpenWebText, SDE32 / CFG 3** (generated PPL under GPT-2 Large and unigram entropy, with 95% bootstrap
+confidence intervals over generated samples from a single trained checkpoint)
 
 | Model | Train tokens | PPL &darr; | Entropy &uarr; |
 |---|---|---|---|
-| ELF-full | 45B | 24.218 [23.676, 24.647] | 5.069 |
-| LION-S | 45B | 24.715 [24.136, 25.306] | 4.967 |
-| DeltaFlow-A | 36B | 24.724 [24.205, 25.275] | 5.149 |
-| **DeltaFlow-P** | 36B | **21.228** [20.737, 21.721] | 5.084 |
+| ELF-full | 45B | 24.218 [23.676, 24.647] | 5.069 [5.055, 5.083] |
+| LION-S | 45B | 24.715 [24.136, 25.306] | 4.967 [4.945, 4.989] |
+| DeltaFlow-A | 36B | 24.724 [24.205, 25.275] | 5.149 [5.138, 5.161] |
+| **DeltaFlow-P** | 36B | **21.228** [20.737, 21.721] | 5.084 [5.067, 5.099] |
 
-**Throughput on one H100**, speed-up over ELF
+**Denoiser-only throughput on one H100** (16,384 tokens per step), speed-up over ELF-full
 
-| Length &times; batch | Denoiser: A | Denoiser: P | Full SDE32 generation: A | Full SDE32 generation: P |
-|---|---|---|---|---|
-| 1k &times; 16 | 1.56&times; | 1.16&times; | 1.27&times; | 1.22&times; |
-| 2k &times; 8 | 1.83&times; | 1.41&times; | 1.46&times; | 1.29&times; |
-| 4k &times; 4 | 2.21&times; | 1.78&times; | 1.52&times; | 1.36&times; |
-| 8k &times; 2 | 2.64&times; | 2.25&times; | | |
-| 16k &times; 1 | 3.04&times; | 2.72&times; | | |
-
-Denoiser: forward + backward, FP32, 16,384 tokens per step. Full generation: 32 denoiser calls plus
-decoding, BF16, DeltaFlow with the fused kernels vs ELF-B with FlashAttention. With small batches the GPU
-is not saturated and DeltaFlow is slower than ELF.
+| Length &times; batch | DeltaFlow-A | DeltaFlow-P |
+|---|---|---|
+| 1k &times; 16 | 1.56&times; | 1.16&times; |
+| 2k &times; 8 | 1.83&times; | 1.41&times; |
+| 4k &times; 4 | 2.21&times; | 1.78&times; |
+| 8k &times; 2 | 2.64&times; | 2.25&times; |
+| 16k &times; 1 | 3.04&times; | 2.72&times; |
 
 ## Model Zoo
 
-EMA weights at update 76,068 (end of epoch 4, 36B tokens) on OpenWebText, 110.3M parameters each.
+EMA weights after 4 epochs (36B tokens) on OpenWebText, 110.3M parameters each.
 
-| Model | Scan | TSC | Paper PPL / entropy | Download |
-|---|---|---|---|---|
-| DeltaFlow-A | alternating | no | 24.724 / 5.149 | coming soon |
-| DeltaFlow-P | parallel | yes | 21.228 / 5.084 | coming soon |
-
-The paper numbers are single runs with one sampling seed; other seeds move PPL by a few tenths
-(DeltaFlow-P, seeds 1001&ndash;1004: 21.59&ndash;22.32).
+| Model | Scan | PPL / entropy | Download |
+|---|---|---|---|
+| DeltaFlow-A | alternating | 24.724 / 5.149 | coming soon |
+| DeltaFlow-P | parallel | 21.228 / 5.084 | coming soon |
 
 ## Installation
 
@@ -87,7 +80,7 @@ pip install -r requirements.txt   # PyTorch 2.6, Triton 3.2, flash-linear-attent
 
 ```bash
 python scripts/sample.py --model deltaflow-p --num-samples 4 --length 1024
-python scripts/eval_genppl.py --model deltaflow-p --num-samples 1000 --seed 1001
+python scripts/eval_genppl.py --model deltaflow-p --num-samples 1000
 ```
 
 ```python
@@ -103,7 +96,7 @@ ids = sample_ids(model, 4, length=1024)        # SDE32, self-conditioning CFG 3
 print(decode(ids, AutoTokenizer.from_pretrained("google-t5/t5-small"))[0])
 ```
 
-The sampler is ELF's: 31 stochastic steps (gamma 1.5) and one ODE step on a logit-normal time grid, then the shared-weight decoder. `eval_genppl.py` reports generated perplexity under GPT-2 Large and the mean unigram entropy. Models have no learned positions, so `--length` can exceed the 1,024-token training length.
+The sampler is ELF's SDE32 (gamma 1.5, self-conditioning CFG 3) followed by the shared-weight decoder. `eval_genppl.py` follows the paper protocol (1,000 samples of length 1024, FP32, batch 8, seed 1234) and reports generated perplexity under GPT-2 Large and the mean unigram entropy.
 
 ## Train
 

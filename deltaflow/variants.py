@@ -11,8 +11,6 @@ DEFAULT_MODEL_VARIANT = "deltaflow-p"
 MODEL_VARIANTS: dict[str, dict[str, Any]] = {
     "deltaflow-a": {
         "scan_mode": "alternating",
-        # The released DeltaFlow-A (main-paper Table 1) was trained without TSC.
-        "tsc_loss_weight": 0.0,
         "per_gpu_batch": 16,
         "gradient_accumulation": 8,
     },

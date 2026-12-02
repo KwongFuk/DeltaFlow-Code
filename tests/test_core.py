@@ -48,7 +48,7 @@ def test_tsc_schedule():
     cfg = paper_config("deltaflow-p")
     assert tsc_weight(cfg, 0.2) == 0.05 and tsc_weight(cfg, 0.95) == 0.0
     assert abs(tsc_weight(cfg, 0.7) - 0.025) < 1e-12
-    assert tsc_weight(paper_config("deltaflow-a"), 0.2) == 0.0  # released A: no TSC
+    assert tsc_weight(paper_config("deltaflow-a"), 0.2) == 0.05  # both variants use TSC
 
 
 def test_loss_both_branches_backward():
@@ -65,11 +65,11 @@ def test_loss_both_branches_backward():
             assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in model.parameters())
 
 
-def test_tsc_loss_is_mean_over_hidden_dims():
-    # TSC = mean over tokens of mean over hidden dims of ||normalize(a) - normalize(b)||^2 terms.
+def test_tsc_loss_is_squared_l2():
+    # Eq. (17): mean over body tokens of ||normalize(a) - normalize(b)||_2^2.
     import torch.nn.functional as F
     a, b = torch.randn(2, 5, 32), torch.randn(2, 5, 32)
-    ref = (F.normalize(a, dim=-1) - F.normalize(b, dim=-1)).square().mean(dim=-1).mean()
+    ref = torch.linalg.vector_norm(F.normalize(a, dim=-1) - F.normalize(b, dim=-1), dim=-1).square().mean()
     from deltaflow.losses import masked_mean
-    got = masked_mean((F.normalize(a, dim=-1) - F.normalize(b, dim=-1)).square().mean(dim=-1), torch.ones(2, 5))
+    got = masked_mean((F.normalize(a, dim=-1) - F.normalize(b, dim=-1)).square().sum(dim=-1), torch.ones(2, 5))
     torch.testing.assert_close(got, ref)
