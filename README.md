@@ -61,6 +61,15 @@ confidence intervals over generated samples from a single trained checkpoint)
 | 8k &times; 2 | 2.64&times; | 2.25&times; |
 | 16k &times; 1 | 3.04&times; | 2.72&times; |
 
+**Complete SDE32 generation on one H100** (32 denoiser calls plus decoding, BF16, 16,384 tokens per batch;
+DeltaFlow with the fused kernels, ELF-B with FlashAttention), median seconds per batch
+
+| Length &times; batch | ELF-B | DeltaFlow-A | DeltaFlow-P |
+|---|---|---|---|
+| 1k &times; 16 | 1.041 s | 0.818 s (1.27&times;) | 0.850 s (1.22&times;) |
+| 2k &times; 8 | 1.106 s | 0.759 s (1.46&times;) | 0.855 s (1.29&times;) |
+| 4k &times; 4 | 1.222 s | 0.801 s (1.52&times;) | 0.898 s (1.36&times;) |
+
 ## Model Zoo
 
 EMA weights after 4 epochs (36B tokens) on OpenWebText, 110.3M parameters each.
