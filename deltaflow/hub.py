@@ -10,8 +10,11 @@ import torch
 from .config import FlowDeltaConfig
 from .model import FlowDeltaModel
 
-# Hugging Face repositories of the released checkpoints (filled in at release time).
-HF_REPOS: dict[str, str] = {}
+# Hugging Face repositories of the released checkpoints.
+HF_REPOS: dict[str, str] = {
+    "deltaflow-a": "guo925658/DeltaFlow-A",
+    "deltaflow-p": "guo925658/DeltaFlow-P",
+}
 
 
 def from_pretrained(name_or_path: str, device="cpu", max_length: int | None = None) -> FlowDeltaModel:

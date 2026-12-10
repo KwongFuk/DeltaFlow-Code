@@ -13,7 +13,7 @@ Guangfu Guo<sup>1,2</sup>, Xiaoqian Lu<sup>3</sup>, Linsey Pang<sup>4</sup>, Wei
 [![arXiv](https://img.shields.io/badge/arXiv-2608.01240-b31b1b.svg?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2608.01240)
 [![AAAI 2027](https://img.shields.io/badge/AAAI-2027-5b78ff.svg)](https://arxiv.org/abs/2608.01240)
 [![Project page](https://img.shields.io/badge/Project-page-d9407f.svg)](https://kwongfuk.github.io/DeltaFlow-Code/)
-[![Models](https://img.shields.io/badge/%F0%9F%A4%97%20Models-coming%20soon-f2a93b.svg)](#model-zoo)
+[![Models](https://img.shields.io/badge/%F0%9F%A4%97%20Models-Hugging%20Face-f2a93b.svg)](https://huggingface.co/guo925658/DeltaFlow-P)
 [![License: MIT](https://img.shields.io/badge/License-MIT-11875d.svg)](LICENSE)
 [![PyTorch 2.6](https://img.shields.io/badge/PyTorch-2.6-ee4c2c.svg?logo=pytorch&logoColor=white)](https://pytorch.org/)
 
@@ -76,8 +76,8 @@ EMA weights after 4 epochs (36B tokens) on OpenWebText, 110.3M parameters each.
 
 | Model | Scan | PPL / entropy | Download |
 |---|---|---|---|
-| DeltaFlow-A | alternating | 24.724 / 5.149 | coming soon |
-| DeltaFlow-P | parallel | 21.228 / 5.084 | coming soon |
+| DeltaFlow-A | alternating | 24.724 / 5.149 | [guo925658/DeltaFlow-A](https://huggingface.co/guo925658/DeltaFlow-A) |
+| DeltaFlow-P | parallel | 21.228 / 5.084 | [guo925658/DeltaFlow-P](https://huggingface.co/guo925658/DeltaFlow-P) |
 
 ## Installation
 
